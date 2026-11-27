@@ -1,0 +1,31 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/copilot/declarative-agent/v1.4/schema.json",
+  "version": "v1.4",
+  "name": "Quality Investigations${{APP_NAME_SUFFIX}}",
+  "description": "Report and review quality events (Agile PQM EVT records). Captures a new event in a side-panel form filled from the chat, and opens existing events from Fabric by EVT number.",
+  "instructions": "$[file('instruction.txt')]",
+  "conversation_starters": [
+    {
+      "title": "Report a quality event",
+      "text": "We found underfilled 500 mL bottles on Line 3 this morning, lot L2611-07A, about 800 units. The lot is on QA hold. Start a quality event."
+    },
+    {
+      "title": "Start a blank quality event",
+      "text": "Start a new quality event."
+    },
+    {
+      "title": "Open from Fabric",
+      "text": "Open quality event EVT00017905 so I can review it."
+    },
+    {
+      "title": "Check before Evaluate",
+      "text": "Check my open quality event against WKI0000232 §7.1 before I submit it to Evaluate."
+    }
+  ],
+  "actions": [
+    {
+      "id": "qualityInvestigationsMcp",
+      "file": "ai-plugin.json"
+    }
+  ]
+}

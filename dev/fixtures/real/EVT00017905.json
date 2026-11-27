@@ -1,0 +1,25 @@
+{
+  "investigationId": "EVT00017905",
+  "savedAt": "2026-11-27T17:31:04.270Z",
+  "question": "Find the quality event whose Number is exactly \"EVT00017905\". Return only that one record as a single JSON object and no other text, with exactly these keys: Number, EventSource, ReportingSiteEventDetail, DescriptionEventDetail, Status, DateOfDiscoveryEventDetail, ClassificationLevelEventClassification, Title, SbuEventDetail, DateEventOccuredEventDetail, ItemNumberAffectedItems, LotNumberAffectedItems, DateOriginated, DateSubmitted, DateReleased, Originator, QualityRepresentative, ContainmentActionEventDetail, WhereEventOccurredEventDetail, OtherPotentiallyImpactedPlantsEventDetail, InvestigationLeadEventClassification, InvestigationDueDateEventClassification, ImpactedQmsAreaEventClassification, RegulatoryProfileEventClassification, CostOfPoorQualityEventClassification, AssociatedCaPaEventClassification, AdditionalApprovalRequiredEventClassification, BusinessImpactEventClassification, BusinessImpactRationaleEventClassification, ConsumerCustomerImpactEventClassification, CorrectionEventClassification, InternalProcessImpactEventClassification, FinalCompleteDate, SupplierCms, RegulatoryImpactEventClassification, DispositionAffectedItems, ItemDescriptionAffectedItems, ItemTypeAffectedItems, QuantityOfImpactedMaterialAffectedItems, BrandsEventDetail, InvestigationStartDate, InvestigationEndDate, Action_date, Approval_date, Additional_approval_date, Investigating_site, Causes, Orig_investn_due_date, Num_of_extns, Last_extn_approval_date, Impact_to_qms. Use \"\" for values you don't have. If no quality event has that Number, return {\"notFound\": true}.",
+  "tool": {
+    "name": "DataAgent_Test_Agent",
+    "arg": "userQuestion"
+  },
+  "result": {
+    "content": [
+      {
+        "type": "text",
+        "text": "{\"Number\":\"EVT00017905\",\"EventSource\":\"Plant\",\"ReportingSiteEventDetail\":\"York_1004\",\"DescriptionEventDetail\":\"On 06-19-23 at 0821 the VMS Lab BioCold Room went above the acceptable range for humidity (>65%RH) and remains out of range for a timeframe exceeding 24 hours.\",\"Status\":\"Closed\",\"DateOfDiscoveryEventDetail\":\"20-JUN-23\",\"ClassificationLevelEventClassification\":\"Annotation\",\"Title\":\"Product/Performance/Design-Lab NC (BioCold Room OOT for Humidity)\",\"SbuEventDetail\":\"HW - VMS\",\"DateEventOccuredEventDetail\":\"20-JUN-23\",\"ItemNumberAffectedItems\":\"\",\"LotNumberAffectedItems\":\"\",\"DateOriginated\":\"20-JUN-23\",\"DateSubmitted\":\"28-JUN-23\",\"DateReleased\":\"02-AUG-23\",\"Originator\":\"Melissa Gladfelter\",\"QualityRepresentative\":\"Ethan Courtney\",\"ContainmentActionEventDetail\":\"VMS Manager and Maintenance team were notified. Maintenance ticket 10581640 was submitted.\",\"WhereEventOccurredEventDetail\":\"QC Lab\",\"OtherPotentiallyImpactedPlantsEventDetail\":\"\",\"InvestigationLeadEventClassification\":\"Melissa Gladfelter\",\"InvestigationDueDateEventClassification\":\"03-AUG-23\",\"ImpactedQmsAreaEventClassification\":\"Laboratory Controls\",\"RegulatoryProfileEventClassification\":\"Dietary Supplement\",\"CostOfPoorQualityEventClassification\":\"65.5\",\"AssociatedCaPaEventClassification\":\"No\",\"AdditionalApprovalRequiredEventClassification\":\"No\",\"BusinessImpactEventClassification\":\"A\",\"BusinessImpactRationaleEventClassification\":\"No rework; scrap; or downtime due to this issue.\",\"ConsumerCustomerImpactEventClassification\":\"A\",\"CorrectionEventClassification\":\"Walton closed one of the chillers.\",\"InternalProcessImpactEventClassification\":\"A\",\"FinalCompleteDate\":\"02-AUG-2023 00:08:26\",\"SupplierCms\":\"\",\"RegulatoryImpactEventClassification\":\"2\",\"DispositionAffectedItems\":\"\",\"ItemDescriptionAffectedItems\":\"\",\"ItemTypeAffectedItems\":\"\",\"QuantityOfImpactedMaterialAffectedItems\":\"\",\"BrandsEventDetail\":\"\",\"InvestigationStartDate\":\"28-JUN-23\",\"InvestigationEndDate\":\"31-JUL-23\",\"Action_date\":\"02-AUG-23\",\"Approval_date\":\"02-AUG-23\",\"Additional_approval_date\":\"02-AUG-23\",\"Investigating_site\":\"York_1004\",\"Causes\":\"Environment\",\"Orig_investn_due_date\":\"03-AUG-23\",\"Num_of_extns\":\"0\",\"Last_extn_approval_date\":\"\",\"Impact_to_qms\":\"\"}"
+      }
+    ],
+    "structuredContent": {
+      "deepLinkUrl": "https://app.fabric.microsoft.com/groups/84d894c6-d8d2-4f93-810d-a531464572eb/aiskills/606ce8a2-d83d-401e-8ee5-7b6cb5a918be/stage/published/responses/resp_fabv6t5VGQ797RtAUln4IgInoeqL/source/mcp",
+      "artifactName": "Test_Agent"
+    },
+    "isError": false,
+    "_meta": {
+      "openai/outputTemplate": "ui://widget/data-agent.html?deeplink=https%3A%2F%2Fapp.fabric.microsoft.com%2Fgroups%2F84d894c6-d8d2-4f93-810d-a531464572eb%2Faiskills%2F606ce8a2-d83d-401e-8ee5-7b6cb5a918be%2Fstage%2Fpublished%2Fresponses%2Fresp_fabv6t5VGQ797RtAUln4IgInoeqL%2Fsource%2Fmcp"
+    }
+  }
+}

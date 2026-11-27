@@ -1,0 +1,650 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Quality event</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --color-background-primary: light-dark(#ffffff, #1f1f1f);
+    --color-background-secondary: light-dark(#f5f5f5, #2a2a2a);
+    --color-text-primary: light-dark(#242424, #f0f0f0);
+    --color-text-secondary: light-dark(#616161, #b3b3b3);
+    --color-text-danger: light-dark(#b10e1c, #ff8a8a);
+    --color-text-success: light-dark(#0e700e, #7fd67f);
+    --color-border-primary: light-dark(#d1d1d1, #4a4a4a);
+    --color-ring-primary: #0f6cbd;
+    --accent: #0f6cbd;
+    --font-sans: "Segoe UI", system-ui, -apple-system, sans-serif;
+    --border-radius-md: 6px;
+    --border-radius-sm: 4px;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; }
+  body {
+    font-family: var(--font-sans);
+    font-size: 14px;
+    color: var(--color-text-primary);
+    background: var(--color-background-primary);
+  }
+  .wrap { padding: 16px; max-width: 760px; margin: 0 auto; }
+  /* Side pane / fullscreen: the host gives the view a fixed height, so the form scrolls inside it. */
+  body.fixed-height { height: 100vh; overflow: hidden; }
+  body.fixed-height .wrap { height: 100vh; overflow-y: auto; overscroll-behavior: contain; padding-bottom: 0; }
+  header { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; flex-wrap: wrap; }
+  header h1 { font-size: 16px; font-weight: 600; margin: 0; flex: 1; min-width: 180px; }
+  .badge {
+    font-size: 12px; padding: 2px 8px; border-radius: 999px;
+    background: var(--color-background-secondary); color: var(--color-text-secondary);
+    border: 1px solid var(--color-border-primary); white-space: nowrap;
+  }
+  .badge.high { color: #fff; background: #b10e1c; border-color: #b10e1c; }
+  .badge.medium { color: #000; background: #f7c948; border-color: #f7c948; }
+  .badge.state { color: var(--accent); border-color: var(--accent); }
+  .banner {
+    font-size: 12px; line-height: 1.45; white-space: pre-line; margin: 0 0 12px; padding: 8px 10px;
+    border-radius: var(--border-radius-md); border: 1px solid var(--color-border-primary);
+    background: var(--color-background-secondary); color: var(--color-text-secondary);
+  }
+  .banner.chat { border-color: light-dark(#b4d6fa, #1f4e7a); background: light-dark(#f0f6fe, #13283d); }
+  .banner.fabric { border-color: light-dark(#d6c4f3, #4b3575); background: light-dark(#f7f3fd, #251b38); }
+  .banner.error { border-color: var(--color-text-danger); color: var(--color-text-danger); }
+  details.section { border: 1px solid var(--color-border-primary); border-radius: var(--border-radius-md); margin: 0 0 12px; }
+  details.section > summary {
+    cursor: pointer; padding: 10px 12px; display: flex; gap: 4px 10px; align-items: baseline; flex-wrap: wrap; list-style: none;
+  }
+  details.section > summary::-webkit-details-marker { display: none; }
+  details.section > summary::before { content: "▸"; color: var(--color-text-secondary); width: 10px; }
+  details.section[open] > summary::before { content: "▾"; }
+  .sec-title { font-weight: 600; }
+  .sec-note, .sec-count { font-size: 12px; color: var(--color-text-secondary); }
+  .sec-count { margin-left: auto; }
+  details.section > .grid { padding: 0 12px 12px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 12px; }
+  .full { grid-column: 1 / -1; }
+  @media (max-width: 520px) { .grid { grid-template-columns: 1fr; } }
+  label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--color-text-secondary); }
+  label .req { color: var(--color-text-danger); }
+  .src { font-size: 10px; font-weight: 600; padding: 0 6px; border-radius: 999px; margin-left: 6px; }
+  .src.chat { background: light-dark(#e3eefb, #0f3a5f); color: light-dark(#0f6cbd, #9cc9f5); }
+  .src.fabric { background: light-dark(#efe7fa, #3b2a5c); color: light-dark(#6b2fbf, #cdb5f5); }
+  .src.local { background: var(--color-background-secondary); color: var(--color-text-secondary); }
+  input, select, textarea {
+    font: inherit; color: var(--color-text-primary);
+    background: var(--color-background-primary);
+    border: 1px solid var(--color-border-primary); border-radius: var(--border-radius-sm);
+    padding: 6px 8px; width: 100%;
+  }
+  textarea { min-height: 64px; resize: vertical; }
+  input[readonly] { background: var(--color-background-secondary); color: var(--color-text-secondary); border-style: dashed; }
+  input:focus, select:focus, textarea:focus { outline: 2px solid var(--color-ring-primary); outline-offset: -1px; }
+  .invalid { border-color: var(--color-text-danger); }
+  .flash { animation: flash 2s ease-out; }
+  @keyframes flash { from { background: light-dark(#fff4ce, #5c4a00); } to { background: var(--color-background-primary); } }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; position: sticky; bottom: 0;
+    padding: 10px 0 12px; background: var(--color-background-primary); border-top: 1px solid var(--color-border-primary); }
+  button {
+    font: inherit; border-radius: var(--border-radius-sm); padding: 6px 14px; cursor: pointer;
+    border: 1px solid var(--color-border-primary); background: var(--color-background-primary); color: var(--color-text-primary);
+  }
+  button.primary { background: var(--accent); border-color: var(--accent); color: #fff; }
+  button:disabled { opacity: .55; cursor: default; }
+  .status { font-size: 12px; color: var(--color-text-secondary); flex: 1 1 100%; min-height: 1em; }
+  .status.error { color: var(--color-text-danger); }
+  .status.ok { color: var(--color-text-success); }
+  /* Compact card left in the chat while the form is in (or was closed from) the side pane */
+  .summary { display: none; }
+  body.inline-summary .summary { display: block; }
+  body.inline-summary form, body.inline-summary .banner { display: none; }
+  .summary p { margin: 4px 0 12px; color: var(--color-text-secondary); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1 id="heading">New quality event</h1>
+    <span id="classBadge" class="badge" hidden></span>
+    <span id="statusBadge" class="badge state" hidden></span>
+    <span id="idBadge" class="badge" hidden></span>
+  </header>
+
+  <div id="banner" class="banner" role="note" hidden></div>
+
+  <section class="summary" aria-live="polite">
+    <p id="summaryText">The quality event form is open in the side panel. Details you add in the chat go into it.</p>
+    <button type="button" id="reopenBtn" class="primary">Open in side panel</button>
+  </section>
+
+  <form id="form" novalidate>
+<!--__FORM__-->
+
+    <div class="actions">
+      <button type="submit" id="saveBtn" class="primary">Save event</button>
+      <button type="button" id="fillBtn" title="Ask Copilot to put details from the conversation into the empty fields">Fill from chat</button>
+      <button type="button" id="reviewBtn" title="Ask Copilot to check this event against WKI0000232 §7.1 before you submit it to Evaluate">Check before Evaluate</button>
+      <button type="button" id="panelBtn" hidden>Open in side panel</button>
+      <span id="status" class="status" role="status"></span>
+    </div>
+  </form>
+</div>
+
+<script>
+(() => {
+  "use strict";
+  // Field catalogue (server/schema.mjs), inlined by the server together with the form sections.
+  const SCHEMA = /*__SCHEMA__*/ null;
+  let OPTIONS = SCHEMA.options;
+  let REQUIRED = SCHEMA.required;
+  let REQUIRED_UNLESS_NO_MATERIAL = SCHEMA.requiredUnlessNoMaterial;
+  const ID = SCHEMA.idField;
+  const ALL = SCHEMA.fields.map((f) => f.key);                          // every column shown
+  const FIELDS = SCHEMA.fields.filter((f) => !f.readOnly).map((f) => f.key); // the ones the user and the chat edit
+  const LABELS = Object.fromEntries(SCHEMA.fields.map((f) => [f.key, f.label]));
+  const TAGS = { chat: ["From chat", "chat"], fabric: ["Fabric", "fabric"], local: ["Saved in app", "local"] };
+  const IDLE_STOP_MS = 30 * 60 * 1000;
+
+  const $ = (id) => document.getElementById(id);
+  const form = $("form");
+  const statusEl = $("status");
+  const S = {
+    hostContext: {}, bridgeReady: false,
+    investigationId: null, draftId: null, version: 0, mode: "new",
+    pending: new Set(),            // fields the user changed that the server hasn't seen yet
+    pollMs: 3000, pollTimer: null, lastActivity: Date.now(),
+    syncing: null, resync: false,
+    autoOpened: false, autoOpenChecked: false, reopenedView: false, wasFullscreen: false,
+    editTimer: null, contextTimer: null,
+  };
+
+  // ------------------------------------------------------------ MCP Apps bridge (JSON-RPC over postMessage)
+  let nextId = 1;
+  const pending = new Map();
+  const post = (msg) => window.parent.postMessage({ jsonrpc: "2.0", ...msg }, "*");
+  const request = (method, params, timeoutMs = 30000) => new Promise((resolve, reject) => {
+    const id = nextId++;
+    const timer = setTimeout(() => { pending.delete(id); reject(new Error(method + " timed out")); }, timeoutMs);
+    pending.set(id, { resolve, reject, timer });
+    post({ id, method, params });
+  });
+  const notify = (method, params) => post({ method, params });
+
+  window.addEventListener("message", (event) => {
+    if (event.source !== window.parent) return;
+    const msg = event.data;
+    if (!msg || msg.jsonrpc !== "2.0") return;
+    if (msg.id !== undefined && !msg.method && pending.has(msg.id)) {
+      const p = pending.get(msg.id); pending.delete(msg.id); clearTimeout(p.timer);
+      msg.error ? p.reject(new Error(msg.error.message || "Host error")) : p.resolve(msg.result);
+      return;
+    }
+    switch (msg.method) {
+      case "ui/notifications/tool-input":
+        if (!S.draftId && S.pending.size === 0) fillForm(msg.params?.arguments || {}, {});
+        break;
+      case "ui/notifications/tool-result":
+        handleToolResult(msg.params);
+        break;
+      case "ui/notifications/host-context-changed":
+        applyHostContext({ ...S.hostContext, ...msg.params });
+        break;
+      case "ui/resource-teardown":
+        // Save the user's latest edits to the draft before the host removes the view.
+        Promise.resolve(syncNow()).finally(() => post({ id: msg.id, result: {} }));
+        break;
+      case "ping":
+        if (msg.id !== undefined) post({ id: msg.id, result: {} });
+        break;
+    }
+  });
+
+  const openai = () => (typeof window.openai === "object" && window.openai) || null;
+  const canCallTools = () => S.bridgeReady || Boolean(openai()?.callTool);
+
+  async function callTool(name, args) {
+    if (S.bridgeReady) return request("tools/call", { name, arguments: args });
+    if (openai()?.callTool) return openai().callTool(name, args);
+    throw new Error("This view is not connected to Copilot, so it cannot save.");
+  }
+
+  async function sendChatMessage(textValue) {
+    if (S.bridgeReady) return request("ui/message", { role: "user", content: [{ type: "text", text: textValue }] });
+    if (openai()?.sendFollowUpMessage) return openai().sendFollowUpMessage({ prompt: textValue });
+    throw new Error("Sending messages to the chat is not supported here.");
+  }
+
+  async function updateModelContext(textValue, structured) {
+    if (!S.bridgeReady) return;
+    try { await request("ui/update-model-context", { content: [{ type: "text", text: textValue }], structuredContent: structured }); }
+    catch { /* optional capability */ }
+  }
+
+  function canFullscreen() {
+    const modes = S.hostContext.availableDisplayModes;
+    return S.bridgeReady ? Array.isArray(modes) && modes.includes("fullscreen") : Boolean(openai()?.requestDisplayMode);
+  }
+
+  async function openSidePanel() {
+    try {
+      if (S.bridgeReady) {
+        const res = await request("ui/request-display-mode", { mode: "fullscreen" });
+        applyHostContext({ ...S.hostContext, displayMode: res?.mode || S.hostContext.displayMode });
+      } else if (openai()?.requestDisplayMode) {
+        await openai().requestDisplayMode({ mode: "fullscreen" });
+      }
+    } catch (e) { setStatus("Could not open the side panel: " + e.message, "error"); }
+  }
+
+  // ------------------------------------------------------------ host context, layout, theming
+  function applyHostContext(ctx) {
+    S.hostContext = ctx || {};
+    const root = document.documentElement;
+    if (S.hostContext.theme) root.style.colorScheme = S.hostContext.theme;
+    const vars = S.hostContext.styles?.variables || {};
+    for (const [k, v] of Object.entries(vars)) if (v) root.style.setProperty(k, v);
+    refreshLayout();
+  }
+
+  function refreshLayout() {
+    const ctx = S.hostContext;
+    const mode = ctx.displayMode || "inline";
+    const inline = mode === "inline";
+    const fixedHeight = !inline || Boolean(ctx.containerDimensions && "height" in ctx.containerDimensions);
+    document.body.classList.toggle("fixed-height", fixedHeight);
+    if (!inline) S.wasFullscreen = true;
+    $("panelBtn").hidden = !(inline && canFullscreen());
+    // Back in the chat after the side pane: show a compact card instead of a second copy of the form.
+    document.body.classList.toggle("inline-summary", inline && canFullscreen() && (S.wasFullscreen || S.reopenedView));
+    reportSize();
+  }
+
+  function reportSize() {
+    if (!S.bridgeReady) return;
+    const el = document.documentElement;
+    notify("ui/notifications/size-changed", { width: el.scrollWidth, height: el.scrollHeight });
+  }
+  new ResizeObserver(() => reportSize()).observe(document.body);
+
+  // ------------------------------------------------------------ form helpers
+  function populateDropdowns() {
+    if (!OPTIONS) return;
+    for (const [key, values] of Object.entries(OPTIONS)) {
+      const select = form.elements[key];
+      if (!select) continue;
+      const current = select.value;
+      select.replaceChildren();
+      select.add(new Option(REQUIRED.includes(key) ? "Select…" : "—", ""));
+      for (const v of values) select.add(new Option(v, v));
+      if (values.includes(current)) select.value = current;
+    }
+  }
+
+  function setTag(key, source) {
+    const tag = $("src-" + key);
+    if (!tag) return;
+    const t = TAGS[source];
+    tag.hidden = !t;
+    if (t) { tag.textContent = t[0]; tag.className = "src " + t[1]; }
+  }
+
+  function setField(key, value) {
+    const el = form.elements[key];
+    if (!el) return false;
+    const v = value === undefined || value === null ? "" : String(value);
+    if (el.tagName === "SELECT" && v && ![...el.options].some((o) => o.value === v)) return false;
+    if (el.value === v) return false;
+    el.value = v;
+    el.classList.remove("invalid");
+    return true;
+  }
+
+  function flash(el) {
+    if (!el) return;
+    el.classList.remove("flash");
+    void el.offsetWidth; // restart the animation
+    el.classList.add("flash");
+  }
+
+  function fillForm(data, sources) {
+    for (const key of ALL) {
+      if (data[key] === undefined || data[key] === null) continue;
+      setField(key, data[key]);
+      setTag(key, sources[key] || "chat");
+    }
+    updateHeader();
+  }
+
+  /** Apply changes from the draft. Fields the user changed since the last sync keep the user's value (it is sent next). */
+  function applyRemote(fields, sources) {
+    const fromChat = [];
+    for (const key of ALL) {
+      if (!(key in fields)) continue;
+      const el = form.elements[key];
+      if (S.pending.has(key)) continue;
+      const changed = setField(key, fields[key]);
+      S.pending.delete(key);
+      setTag(key, sources[key]);
+      if (changed && sources[key] !== "user") { flash(el); fromChat.push(key); }
+    }
+    return fromChat;
+  }
+
+  function readForm() {
+    const out = {};
+    for (const key of FIELDS) {
+      const v = (form.elements[key]?.value || "").trim();
+      if (v) out[key] = v;
+    }
+    return out;
+  }
+
+  const noMaterial = (v) => String(v || "").trim().toUpperCase() === SCHEMA.noMaterial;
+
+  function updateHeader() {
+    const title = form.elements.Title.value.trim();
+    const id = S.investigationId;
+    $("heading").textContent = id ? (title || id) : (title ? "New: " + title : "New quality event");
+    $("idBadge").hidden = !id;
+    $("idBadge").textContent = id || "";
+    const level = form.elements.ClassificationLevelEventClassification.value;
+    $("classBadge").hidden = !level;
+    $("classBadge").textContent = level;
+    $("classBadge").className = "badge " + level.toLowerCase();
+    const status = form.elements.Status.value;
+    $("statusBadge").hidden = !status;
+    $("statusBadge").textContent = status;
+    $("saveBtn").textContent = id ? "Save changes" : "Save event";
+    // A new event (Initiate) gets the pre-submit check; an existing one gets root cause help.
+    const isNew = !status || status === "Initiate";
+    $("reviewBtn").textContent = isNew ? "Check before Evaluate" : "Root cause help";
+    $("reviewBtn").title = isNew
+      ? "Ask Copilot to check this event against WKI0000232 §7.1 before you submit it to Evaluate"
+      : "Ask Copilot to help with root cause analysis for this event";
+    $("summaryText").textContent = (id ? id + (title ? ": " + title : "") + " is" : "The quality event form is") +
+      " open in the side panel. Details you add in the chat go into it.";
+    updateSections();
+  }
+
+  // Section headers show how many fields are filled; sections with values open when an existing event loads.
+  function updateSections(openFilled) {
+    for (const sec of SCHEMA.sections) {
+      const keys = SCHEMA.fields.filter((f) => f.section === sec.id).map((f) => f.key);
+      const filled = keys.filter((k) => (form.elements[k]?.value || "").trim()).length;
+      const count = $("count-" + sec.id);
+      if (count) count.textContent = filled ? `${filled} of ${keys.length} filled` : "";
+      const details = $("sec-" + sec.id);
+      if (details && openFilled && filled) details.open = true;
+    }
+  }
+
+  function setStatus(message, kind) {
+    statusEl.textContent = message || "";
+    statusEl.className = "status" + (kind ? " " + kind : "");
+  }
+
+  function showBanner(lines, kind) {
+    const banner = $("banner");
+    banner.textContent = lines.filter(Boolean).join("\n");
+    banner.className = "banner" + (kind ? " " + kind : "");
+    banner.hidden = !banner.textContent;
+    reportSize();
+  }
+
+  function renderBanner(sc) {
+    const notices = sc.notices || [];
+    if (sc.mode === "edit") {
+      showBanner([`Loaded from the ${sc.source?.label || "record store"}.`, ...notices], sc.source?.kind === "fabric" ? "fabric" : "");
+    } else {
+      const n = Object.values(sc.fieldSources || {}).filter((s) => s === "chat").length;
+      showBanner([
+        n ? `Filled ${n} field${n === 1 ? "" : "s"} from the conversation. Check the ones tagged “From chat”.`
+          : "Describe the event in the chat (what, when, where, how much, containment), or type it here.",
+        "Details you add in the chat appear here automatically.",
+        ...notices,
+      ], "chat");
+    }
+  }
+
+  function validate(data) {
+    let firstBad = null;
+    for (const key of FIELDS) form.elements[key]?.classList.remove("invalid");
+    const required = [...REQUIRED, ...(noMaterial(data.ItemNumberAffectedItems) ? [] : REQUIRED_UNLESS_NO_MATERIAL)];
+    for (const key of required) {
+      if (data[key]) continue;
+      const el = form.elements[key];
+      el.classList.add("invalid");
+      firstBad = firstBad || el;
+      const sec = $("sec-" + SCHEMA.fields.find((f) => f.key === key).section);
+      if (sec) sec.open = true;
+    }
+    if (firstBad) {
+      firstBad.focus();
+      setStatus("Fill in the required fields marked * (Lot Number isn't needed when Item Number is " + SCHEMA.noMaterial + ").", "error");
+      return false;
+    }
+    return true;
+  }
+
+  // ------------------------------------------------------------ sync with the chat (server-side draft)
+  async function syncNow() {
+    if (!S.draftId || !canCallTools()) return;
+    if (S.syncing) { S.resync = true; return S.syncing; }
+    const sent = [...S.pending];
+    const edits = {};
+    for (const k of sent) edits[k] = (form.elements[k]?.value || "").trim();
+    S.pending.clear();
+    S.syncing = (async () => {
+      try {
+        const res = await callTool("investigation_draft_sync", { draftId: S.draftId, sinceVersion: S.version, ...(sent.length && { edits }) });
+        if (res?.isError) {
+          sent.forEach((k) => S.pending.add(k));
+          const msg = res.content?.[0]?.text || "Sync failed.";
+          if (/expired|not found/i.test(msg)) {
+            S.draftId = null; stopPolling();
+            setStatus("This form is no longer linked to the chat. You can still save it.", "error");
+          }
+          return;
+        }
+        const sc = res?.structuredContent || {};
+        const fromChat = applyRemote(sc.fields || {}, sc.sources || {});
+        if (typeof sc.version === "number") S.version = sc.version;
+        if (sc.investigationId && !S.investigationId) S.investigationId = sc.investigationId;
+        if (sc.autoOpened) S.autoOpened = true;
+        if (fromChat.length) {
+          S.lastActivity = Date.now();
+          setStatus("Updated from chat: " + fromChat.map((k) => LABELS[k]).join(", ") + ".", "ok");
+          scheduleContext();
+        }
+        updateHeader();
+      } catch (err) {
+        sent.forEach((k) => S.pending.add(k));
+        setStatus("Couldn't sync with the chat: " + err.message, "error");
+      }
+    })();
+    try { await S.syncing; } finally { S.syncing = null; }
+    if (S.resync) { S.resync = false; return syncNow(); }
+  }
+
+  function startPolling() {
+    stopPolling();
+    if (!S.pollMs || !S.draftId) return;
+    S.pollTimer = setInterval(() => {
+      if (document.visibilityState === "hidden") return;
+      if (Date.now() - S.lastActivity > IDLE_STOP_MS) return;
+      syncNow();
+    }, Math.max(1000, S.pollMs));
+  }
+  function stopPolling() { if (S.pollTimer) clearInterval(S.pollTimer); S.pollTimer = null; }
+
+  function scheduleContext() {
+    if (!S.draftId) return;
+    clearTimeout(S.contextTimer);
+    S.contextTimer = setTimeout(() => {
+      const values = readForm();
+      const empty = FIELDS.filter((k) => !values[k] && ["event", "items"].includes(SCHEMA.fields.find((f) => f.key === k).section));
+      updateModelContext(
+        `The Quality Event form is open in the side panel (draftId ${S.draftId}` +
+        (S.investigationId ? `, quality event ${S.investigationId})` : ", not saved yet)") +
+        `. Current values: ${JSON.stringify(values)}. Empty fields: ${empty.join(", ") || "none"}. ` +
+        `When the user gives more details in chat, call update_investigation_draft with draftId "${S.draftId}" so they appear in the form. ` +
+        "The user saves from the panel.",
+        { draftId: S.draftId, investigationId: S.investigationId, values, emptyFields: empty }
+      );
+    }, 1200);
+  }
+
+  function maybeAutoOpen() {
+    if (S.autoOpenChecked || (S.hostContext.displayMode || "inline") !== "inline" || !canFullscreen()) return;
+    S.autoOpenChecked = true;
+    if (S.autoOpened) {
+      // This view was re-created after the user already had the side pane: don't pull them back into it.
+      S.reopenedView = true;
+      refreshLayout();
+      return;
+    }
+    S.autoOpened = true;
+    if (S.draftId) callTool("investigation_draft_sync", { draftId: S.draftId, sinceVersion: S.version, markAutoOpened: true }).catch(() => {});
+    openSidePanel();
+  }
+
+  async function handleToolResult(result) {
+    const sc = result?.structuredContent;
+    if (!sc) {
+      if (result?.isError) {
+        const msg = result.content?.[0]?.text || "The tool returned an error.";
+        showBanner([msg], "error");
+        setStatus(msg, "error");
+      }
+      return;
+    }
+    if (sc.options) { OPTIONS = sc.options; populateDropdowns(); }
+    if (sc.required) REQUIRED = sc.required;
+    if (sc.requiredUnlessNoMaterial) REQUIRED_UNLESS_NO_MATERIAL = sc.requiredUnlessNoMaterial;
+    if (sc.mode) S.mode = sc.mode;
+    if (typeof sc.pollIntervalMs === "number") S.pollMs = sc.pollIntervalMs;
+    if (sc.investigation) {
+      S.investigationId = sc.investigation[ID] || null;
+      fillForm(sc.investigation, sc.fieldSources || {});
+      if (S.mode === "edit") updateSections(true);
+    }
+    renderBanner(sc);
+    if (sc.draftId) {
+      S.draftId = sc.draftId;
+      S.version = 0; // the first sync returns the whole draft, so a re-created view shows the latest values
+      await syncNow();
+      startPolling();
+      scheduleContext();
+    }
+    maybeAutoOpen();
+  }
+
+  // ------------------------------------------------------------ user actions
+  form.addEventListener("input", (e) => {
+    const key = e.target?.name;
+    if (!FIELDS.includes(key)) return;
+    S.pending.add(key);
+    S.lastActivity = Date.now();
+    setTag(key, "user");
+    e.target.classList.remove("invalid");
+    updateHeader();
+    setStatus("");
+    clearTimeout(S.editTimer);
+    S.editTimer = setTimeout(syncNow, 700);
+    scheduleContext();
+  });
+
+  form.addEventListener("submit", async (e) => {
+    e.preventDefault();
+    const data = readForm();
+    if (!validate(data)) return;
+    const btn = $("saveBtn");
+    btn.disabled = true;
+    setStatus("Saving…");
+    try {
+      await syncNow();
+      const args = { ...(S.investigationId && { investigationId: S.investigationId }), ...(S.draftId && { draftId: S.draftId }), ...data };
+      const res = await callTool("save_investigation", args);
+      if (res?.isError) throw new Error(res.content?.[0]?.text || "Save failed.");
+      const rec = res?.structuredContent?.investigation;
+      if (rec) { S.investigationId = rec[ID]; if (rec.Status) setField("Status", rec.Status); }
+      updateHeader();
+      setStatus((res.structuredContent?.created ? "Created " : "Saved ") + S.investigationId + " at " + new Date().toLocaleTimeString() + ".", "ok");
+      await updateModelContext(
+        `The user saved quality event ${S.investigationId} in this app from the side panel (draftId ${S.draftId}); it is not in Agile PQM: ${JSON.stringify(rec)}`,
+        { investigation: rec, draftId: S.draftId }
+      );
+    } catch (err) {
+      setStatus(err.message, "error");
+    } finally {
+      btn.disabled = false;
+    }
+  });
+
+  $("fillBtn").addEventListener("click", async () => {
+    if (!S.draftId) { setStatus("This form isn't linked to the chat.", "error"); return; }
+    await syncNow(); // so Copilot knows which fields the user already filled
+    try {
+      await sendChatMessage(`Fill in the empty fields of the quality event form in the side panel (draft ${S.draftId}) with details from our conversation.`);
+      S.lastActivity = Date.now();
+      setStatus("Asked Copilot to fill the empty fields from the chat…");
+      if (!S.pollMs) [2000, 5000, 10000, 20000].forEach((ms) => setTimeout(syncNow, ms));
+    } catch (err) { setStatus(err.message, "error"); }
+  });
+
+  $("reviewBtn").addEventListener("click", async () => {
+    const d = readForm();
+    if (!d.DescriptionEventDetail) { setStatus("Add a description first.", "error"); form.elements.DescriptionEventDetail.focus(); return; }
+    const status = form.elements.Status.value;
+    const facts = ["Title", "EventSource", "WhereEventOccurredEventDetail", "DateOfDiscoveryEventDetail", "DescriptionEventDetail",
+      "ContainmentActionEventDetail", "ItemNumberAffectedItems", "LotNumberAffectedItems", "QuantityOfImpactedMaterialAffectedItems"]
+      .map((k) => `${LABELS[k]}: ${d[k] || "(empty)"}`).join("; ");
+    const prompt = !status || status === "Initiate"
+      ? `Check the quality event in the side panel (draft ${S.draftId}) against WKI0000232 §7.1 before I submit it to Evaluate: ` +
+        "containment, notification, the one-business-day deadline, Event Source, Where Event Occurred, a factual Description, " +
+        `Containment Action(s) and Affected Items. List each requirement as PASS or GAP with the action needed. ${facts}.`
+      : `Help me with root cause analysis for quality event ${S.investigationId || ""}. ${facts}; ` +
+        `Causes so far: ${d.Causes || "(none)"}. Suggest likely root causes, the evidence to collect, and candidate corrective actions.`;
+    try { await sendChatMessage(prompt); setStatus("Sent to Copilot.", "ok"); }
+    catch (err) { setStatus(err.message, "error"); }
+  });
+
+  $("panelBtn").addEventListener("click", openSidePanel);
+  $("reopenBtn").addEventListener("click", openSidePanel);
+  window.addEventListener("focus", () => { S.lastActivity = Date.now(); syncNow(); });
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") syncNow(); });
+
+  // ------------------------------------------------------------ start
+  populateDropdowns();
+  updateHeader();
+
+  async function start() {
+    try {
+      const init = await request("ui/initialize", {
+        protocolVersion: "2026-01-26",
+        appInfo: { name: "quality-investigation-panel", version: "1.3.0" },
+        appCapabilities: { availableDisplayModes: ["inline", "fullscreen"] },
+      }, 4000);
+      S.bridgeReady = true;
+      notify("ui/notifications/initialized", {});
+      applyHostContext(init?.hostContext || {});
+    } catch {
+      // OpenAI Apps SDK-style host, or opened outside a host.
+      const oa = openai();
+      if (oa) {
+        applyHostContext({ theme: oa.theme, displayMode: oa.displayMode });
+        if (oa.toolOutput) handleToolResult({ structuredContent: oa.toolOutput });
+        window.addEventListener("openai:set_globals", () => {
+          const o = openai();
+          applyHostContext({ ...S.hostContext, theme: o?.theme, displayMode: o?.displayMode });
+          if (o?.toolOutput && !S.draftId) handleToolResult({ structuredContent: o.toolOutput });
+        });
+      } else {
+        setStatus("Preview mode: not connected to a Copilot host.");
+      }
+    }
+  }
+  start();
+})();
+</script>
+</body>
+</html>

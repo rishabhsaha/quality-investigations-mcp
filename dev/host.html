@@ -1,0 +1,286 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Mock Copilot host – Quality Investigations (dev only)</title>
+<style>
+  :root { --pane: 540px; --head: 46px; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #f3f2f1; color: #242424; }
+  body.side { padding-right: var(--pane); }
+  #chat { max-width: 860px; margin: 0 auto; padding: 16px 24px 190px; }
+  h2 { font-size: 18px; margin: 4px 0; }
+  .note { color: #616161; font-size: 12px; margin: 0 0 8px; }
+  .msg { border-radius: 8px; padding: 10px 12px; margin: 8px 0; white-space: pre-wrap; max-width: 700px; line-height: 1.4; }
+  .msg.user { background: #dbeafe; margin-left: auto; width: fit-content; }
+  .msg.agent { background: #fff; }
+  .msg.tool { background: transparent; color: #616161; font-size: 12px; padding: 0 2px; margin: 2px 0; font-family: Consolas, monospace; white-space: pre-wrap; word-break: break-word; }
+  .widget { max-width: 720px; margin: 8px 0; }
+  .widget iframe { display: block; width: 100%; height: 220px; border: 1px solid #d1d1d1; border-radius: 8px; background: #fff; }
+  /* Side pane: the same iframe is docked with CSS (moving an iframe in the DOM would reload it). Nothing overlaps it. */
+  .widget.docked { position: fixed; top: var(--head); right: 0; bottom: 0; width: var(--pane); max-width: none; margin: 0; z-index: 20; }
+  .widget.docked iframe { height: 100%; border: 0; border-left: 1px solid #d1d1d1; border-radius: 0; }
+  .placeholder { color: #616161; font-style: italic; }
+  #paneHead { display: none; position: fixed; top: 0; right: 0; width: var(--pane); height: var(--head); z-index: 21;
+    background: #fff; border-left: 1px solid #d1d1d1; border-bottom: 1px solid #d1d1d1;
+    align-items: center; justify-content: space-between; padding: 0 12px; font-weight: 600; }
+  body.side #paneHead { display: flex; }
+  #composer { position: fixed; left: 0; right: 0; bottom: 0; background: #f3f2f1; border-top: 1px solid #d1d1d1; padding: 10px 24px 14px; z-index: 10; }
+  body.side #composer { right: var(--pane); }
+  #composer .inner { max-width: 860px; margin: 0 auto; }
+  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 8px; }
+  .chips button { font: inherit; font-size: 12px; border-radius: 999px; border: 1px solid #c7c7c7; background: #fff; padding: 4px 10px; cursor: pointer; }
+  .row { display: flex; gap: 8px; }
+  #input { flex: 1; resize: none; height: 56px; font: inherit; padding: 8px; border: 1px solid #c7c7c7; border-radius: 6px; }
+  #send { font: inherit; padding: 0 18px; border-radius: 6px; border: 1px solid #0f6cbd; background: #0f6cbd; color: #fff; cursor: pointer; }
+  details { font-size: 12px; color: #616161; margin-top: 6px; }
+  details pre { white-space: pre-wrap; word-break: break-word; max-height: 140px; overflow: auto; background: #fff; padding: 6px; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div id="chat">
+  <h2>Mock Microsoft 365 Copilot host (dev only)</h2>
+  <p class="note">Simulates the MCP Apps host: it calls this server's tools, renders the ui:// form in a sandboxed iframe and answers its ui/* requests. “fullscreen” is shown as a side pane, as Copilot does.
+  A rule-based <b>mock agent</b> stands in for the Copilot model: it picks the tool and passes your words as <code>chatContext</code>; the server's extractor fills the fields (real Copilot also fills them itself).
+  <span id="fabricNote">“Open quality event &lt;number&gt;” reads from the Fabric data agent set by FABRIC_DATA_AGENT_MCP_URL.</span></p>
+  <div id="log"></div>
+</div>
+
+<div id="paneHead"><span>Quality event</span><button id="closePane" type="button">Close</button></div>
+
+<div id="composer"><div class="inner">
+  <div class="chips">
+    <button data-say="We found underfilled 500 mL bottles on Line 3 this morning, lot L2611-07A, about 800 units. Check-weigher rejects jumped to 4% on fill heads 5 and 6.">1 · Describe an event</button>
+    <button data-say="Start a new quality event.">2 · Start new quality event</button>
+    <button data-say="The lot is on QA hold and the line was stopped. Item number is 30012345. Reporting site is York_1004, SBU HW - Laundry. Priya Shah is the quality representative.">3 · Add details in chat</button>
+    <button data-say="Jordan Patel is the originator. The supervisor was notified at 07:00 and the held pallets were placed on hold in cage B.">4 · More details</button>
+    <button class="mock-fabric" data-say="Open quality event EVT00017905.">Open EVT00017905 (Fabric)</button>
+    <button class="mock-fabric" data-say="Open EVT00018112 so I can review it.">Open EVT00018112 (Fabric)</button>
+    <button class="mock-fabric" data-say="Show me EVT00018240.">Open EVT00018240 (Fabric)</button>
+    <button id="openById" type="button" hidden>Open a quality event from Fabric…</button>
+    <button data-say="List my quality events.">List saved events</button>
+  </div>
+  <div class="row">
+    <textarea id="input" placeholder="Message the mock agent… (Enter to send, Shift+Enter for a new line)"></textarea>
+    <button id="send" type="button">Send</button>
+  </div>
+  <details><summary>What Copilot knows from the panel (latest ui/update-model-context)</summary><pre id="modelContext">(nothing yet)</pre></details>
+</div></div>
+
+<script>
+let rpcId = 1, toolsCache = null, widget = null, lastDraftId = null;
+const transcript = []; // the user's chat messages, as the model would see them
+const logEl = document.getElementById("log");
+
+function addMsg(text, cls) {
+  const d = document.createElement("div");
+  d.className = "msg " + cls;
+  d.textContent = text;
+  logEl.append(d);
+  d.scrollIntoView({ block: "end" });
+  return d;
+}
+
+async function mcp(method, params) {
+  const r = await fetch("/mcp", { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json, text/event-stream" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: rpcId++, method, params }) });
+  const j = await r.json();
+  if (j.error) throw new Error(j.error.message);
+  return j.result;
+}
+async function tools() { return (toolsCache ||= (await mcp("tools/list")).tools); }
+const resultText = (r) => (r?.content || []).map((c) => c.text).join("\n");
+
+// ---------------------------------------------------------------- host side of MCP Apps
+const hostContext = (w) => ({
+  theme: matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light",
+  displayMode: w.displayMode, availableDisplayModes: ["inline", "fullscreen"],
+  locale: navigator.language, timeZone: Intl.DateTimeFormat().resolvedOptions().timeZone, platform: "web",
+});
+const toFrame = (w, msg) => w.frame.contentWindow?.postMessage({ jsonrpc: "2.0", ...msg }, "*");
+
+async function callTool(name, args, { fromModel = true } = {}) {
+  const tool = (await tools()).find((t) => t.name === name);
+  addMsg(`→ ${name}(${JSON.stringify(args).slice(0, 400)})`, "tool");
+  const result = await mcp("tools/call", { name, arguments: args });
+  if (fromModel && tool?._meta?.ui?.resourceUri && !result.isError) await renderWidget(tool, args, result);
+  return result;
+}
+
+async function renderWidget(tool, args, result) {
+  if (widget) closeWidget("(A newer form replaced this one.)");
+  const res = await mcp("resources/read", { uri: tool._meta.ui.resourceUri });
+  const wrap = document.createElement("div");
+  wrap.className = "widget";
+  const frame = document.createElement("iframe");
+  frame.sandbox = "allow-scripts allow-forms";
+  frame.title = "Quality event form";
+  frame.srcdoc = res.contents[0].text;
+  wrap.append(frame);
+  logEl.append(wrap);
+  widget = { wrap, frame, toolArgs: args, toolResult: result, displayMode: "inline", inlineHeight: 220, placeholder: null };
+  if (result.structuredContent?.draftId) lastDraftId = result.structuredContent.draftId;
+}
+
+function closeWidget(note) {
+  const w = widget;
+  if (!w) return;
+  if (w.displayMode !== "inline") setMode("inline");
+  w.wrap.replaceWith(Object.assign(document.createElement("div"), { className: "msg agent placeholder", textContent: note }));
+  widget = null;
+}
+
+function setMode(mode) {
+  const w = widget;
+  if (!w) return;
+  w.displayMode = mode;
+  const docked = mode === "fullscreen";
+  document.body.classList.toggle("side", docked);
+  if (docked) {
+    w.placeholder = Object.assign(document.createElement("div"), { className: "msg agent placeholder", textContent: "The quality event form is open in the side pane →" });
+    w.wrap.before(w.placeholder);
+    w.wrap.classList.add("docked");
+    w.frame.style.height = ""; // let the docked CSS size it to the pane
+  } else {
+    w.placeholder?.remove();
+    w.placeholder = null;
+    w.wrap.classList.remove("docked");
+    w.frame.style.height = w.inlineHeight + "px";
+  }
+  toFrame(w, { method: "ui/notifications/host-context-changed", params: { displayMode: mode } });
+}
+document.getElementById("closePane").onclick = () => setMode("inline");
+
+window.addEventListener("message", async (e) => {
+  const w = widget;
+  if (!w || e.source !== w.frame.contentWindow) return;
+  const m = e.data;
+  if (!m || m.jsonrpc !== "2.0") return;
+  const reply = (result) => toFrame(w, { id: m.id, result });
+  const fail = (err) => toFrame(w, { id: m.id, error: { code: -32000, message: err.message } });
+  try {
+    switch (m.method) {
+      case "ui/initialize":
+        return reply({ protocolVersion: "2026-01-26", hostInfo: { name: "mock-copilot", version: "0.0.2" },
+          hostCapabilities: { serverTools: {}, openLinks: {} }, hostContext: hostContext(w) });
+      case "ui/notifications/initialized":
+        toFrame(w, { method: "ui/notifications/tool-input", params: { arguments: w.toolArgs } });
+        toFrame(w, { method: "ui/notifications/tool-result", params: w.toolResult });
+        return;
+      case "ui/notifications/size-changed":
+        w.inlineHeight = Math.min(Math.max(m.params.height + 2, 120), 900);
+        if (w.displayMode === "inline") w.frame.style.height = w.inlineHeight + "px";
+        return;
+      case "ui/request-display-mode":
+        setMode(m.params.mode === "fullscreen" ? "fullscreen" : "inline");
+        return reply({ mode: w.displayMode });
+      case "ui/message": {
+        const text = (m.params.content || []).map((c) => c.text).join(" ");
+        reply({});
+        addMsg(text, "user");
+        transcript.push(text);
+        return agentRespond(text);
+      }
+      case "ui/update-model-context":
+        document.getElementById("modelContext").textContent = (m.params.content || []).map((c) => c.text).join("\n");
+        return reply({});
+      case "ui/open-link":
+        window.open(m.params.url, "_blank", "noopener");
+        return reply({});
+      case "tools/call": {
+        const tool = (await tools()).find((t) => t.name === m.params.name);
+        const visibility = tool?._meta?.ui?.visibility || ["model", "app"];
+        if (!visibility.includes("app")) return fail(new Error(`${m.params.name} is not callable from the app`));
+        const r = await mcp("tools/call", m.params);
+        if (m.params.name !== "investigation_draft_sync") addMsg(`form → ${m.params.name}: ${resultText(r)}`, "tool");
+        return reply(r);
+      }
+      case "resources/read": return reply(await mcp("resources/read", m.params));
+      case "ping": return reply({});
+      default: if (m.id !== undefined) fail(new Error("Unsupported: " + m.method));
+    }
+  } catch (err) { fail(err); }
+});
+
+// ---------------------------------------------------------------- mock agent (stands in for the Copilot model)
+// "Open quality event EVT00017905", "open INV-10023", "show record 4711": the id is the first token after the verb
+// (and optional noun) that contains a digit. Real Copilot does this with the model; ids follow the server's id rule.
+function findInvestigationId(text) {
+  const evt = text.match(/\bEVT\d{5,}\b/i) || text.match(/\bQI-\d{4}-\d{4}\b/i);
+  if (evt) return evt[0].toUpperCase();
+  const m = text.match(/\b(?:open|show|load|review|edit|pull up|look at|get)\b(?:\s+(?:up|the|quality|investigation|record|case|deviation|event|evt|qi|id|number|no\.?))*\s*[:#]?\s*([A-Za-z0-9][A-Za-z0-9._\-\/]{1,63})/i);
+  const token = m?.[1].replace(/[._\-\/]+$/, "");
+  return token && /\d/.test(token) ? token : null;
+}
+
+async function agentRespond(text) {
+  const id = findInvestigationId(text);
+  const draft = (text.match(/\bdraft (D-[0-9a-f]{16})\b/i) || [])[1];
+  try {
+    if (/^(Check the quality event|Help me with root cause analysis)/.test(text)) {
+      // The panel's review button. Real Copilot answers with the model (PASS/GAP table or root cause help); the mock can't.
+      return addMsg("(Mock agent) In Microsoft 365 Copilot the model answers this from the agent instructions: a WKI0000232 §7.1 " +
+        "PASS/GAP check, or root cause help. The mock agent has no model, so it only shows that the panel sent the request.", "agent");
+    }
+    if (draft) {
+      // The form's "Fill from chat" button: use the whole conversation, keep what's already in the form.
+      const context = transcript.filter((t) => !/\bdraft D-[0-9a-f]{16}\b/i.test(t)).join("\n");
+      const r = await callTool("update_investigation_draft", { draftId: draft, chatContext: context, onlyEmpty: true });
+      return addMsg(resultText(r), "agent");
+    }
+    if (id && /\b(open|show|load|review|edit|update|pull up|look at|get)\b/i.test(text)) {
+      const r = await callTool("open_investigation_panel", { investigationId: id });
+      return addMsg(r.isError ? resultText(r) : `I opened ${id} in the side panel. ` + resultText(r).replace(/^Opened[^.]*\.\s*/, ""), "agent");
+    }
+    if (/\b(list|show|which|what)\b.*\b(investigations|events)\b/i.test(text)) {
+      return addMsg(resultText(await callTool("list_investigations", {})), "agent");
+    }
+    if (/\b(start|new|create|log|raise|open|begin|initiate)\b.*\b(investigation|deviation|event|ncr)\b/i.test(text)) {
+      const r = await callTool("open_investigation_panel", { chatContext: transcript.join("\n") });
+      return addMsg(resultText(r), "agent");
+    }
+    if (widget && lastDraftId) {
+      // A panel is open: details given in chat go into it.
+      const r = await callTool("update_investigation_draft", { draftId: lastDraftId, chatContext: text });
+      return addMsg(resultText(r), "agent");
+    }
+    addMsg("(Mock agent) Noted. Say “start a new quality event” and I'll open the form filled with what you've told me.", "agent");
+  } catch (err) {
+    addMsg("Error: " + err.message, "agent");
+  }
+}
+
+async function send(text) {
+  text = text.trim();
+  if (!text) return;
+  addMsg(text, "user");
+  transcript.push(text);
+  await agentRespond(text);
+}
+const input = document.getElementById("input");
+document.getElementById("send").onclick = () => { const t = input.value; input.value = ""; send(t); };
+input.addEventListener("keydown", (e) => {
+  if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); document.getElementById("send").click(); }
+});
+document.querySelectorAll("[data-say]").forEach((b) => (b.onclick = () => send(b.dataset.say)));
+
+// Where "open quality event" reads from: the mock Fabric data agent (npm run dev) or yours (npm run dev:env).
+fetch("/dev/config").then((r) => r.json()).then(({ fabric }) => {
+  const note = document.getElementById("fabricNote");
+  if (!fabric) {
+    note.textContent = "“Open quality event <number>” reads this app's saved records (FABRIC_DATA_AGENT_MCP_URL isn't set).";
+  } else if (fabric.mock) {
+    note.innerHTML = "“Open quality event &lt;number&gt;” reads from the <b>mock Fabric data agent</b> (EVT00017905, EVT00018112, EVT00018240). Use <code>npm run dev:env</code> for your own.";
+  } else {
+    note.textContent = "";
+    note.append("“Open quality event <number>” reads from your ", Object.assign(document.createElement("b"), { textContent: fabric.label }),
+      ` at ${new URL(fabric.url).host} (auth: ${fabric.auth}).`);
+    document.querySelectorAll(".mock-fabric").forEach((b) => (b.hidden = true));
+    const chip = document.getElementById("openById");
+    chip.hidden = false;
+    chip.onclick = () => { input.value = "Open quality event "; input.focus(); };
+  }
+}).catch(() => {});
+</script>
+</body>
+</html>

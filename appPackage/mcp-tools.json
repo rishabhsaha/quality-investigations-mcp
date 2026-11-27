@@ -1,0 +1,1045 @@
+{
+  "tools": [
+    {
+      "name": "open_investigation_panel",
+      "title": "Open quality event panel",
+      "description": "Open the Quality Event form (Agile PQM EVT record) in the side panel. Use it when the user reports a quality event (nonconformance, complaint, lab, audit or supplier finding) or asks to start, log, open, edit or review one. New event: fill every field you can from anywhere in the conversation and pass chatContext; leave the rest empty. Never infer Classification Level, Associated CAPA, Causes, Correction or Disposition (Quality Representative / Investigation Lead decisions, WKI0000232 §7.2-7.4); set them only when the user states them. Never invent item or lot numbers. Existing event: pass investigationId (the EVT number) only; the record is read from the Fabric data agent.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "investigationId": {
+            "type": "string",
+            "description": "Quality event number (the Agile PQM EVT number), e.g. EVT00017905. Omit for a new event."
+          },
+          "chatContext": {
+            "type": "string",
+            "description": "The user's own words from this conversation that describe the event, copied verbatim. Include earlier messages, not only the latest one. The server fills any field you did not set from this text."
+          },
+          "Title": {
+            "type": "string",
+            "description": "Title. Short title of the quality event."
+          },
+          "EventSource": {
+            "type": "string",
+            "enum": [
+              "Audit-External",
+              "Audit-Internal",
+              "Consumer Complaint",
+              "Customer Complaint",
+              "Management Review",
+              "Plant",
+              "Quality Trends",
+              "Regulatory Monitoring",
+              "Supplier",
+              "Other"
+            ],
+            "description": "Event Source. Origin or trigger of the event (WKI0000232 App. 3): Plant = identified at a manufacturing site; Supplier = supplier notification or incoming inspection; Consumer Complaint = end user; Customer Complaint = retailer or distributor; Audit-Internal; Audit-External; Management Review; Quality Trends; Regulatory Monitoring; Other."
+          },
+          "WhereEventOccurredEventDetail": {
+            "type": "string",
+            "enum": [
+              "Distribution",
+              "Formulation",
+              "Incoming",
+              "Maintenance",
+              "Manufacturing",
+              "Packaging",
+              "Planning",
+              "QC Labs",
+              "Other"
+            ],
+            "description": "Where Event Occurred. Where it was detected, observed or took place (App. 4): Formulation, Manufacturing (inside primary packaging, e.g. gummy, pod), Packaging, QC Labs, Incoming (receiving/inspection), Maintenance, Planning, Distribution (left site control), Other."
+          },
+          "ReportingSiteEventDetail": {
+            "type": "string",
+            "description": "Reporting Site."
+          },
+          "SbuEventDetail": {
+            "type": "string",
+            "description": "SBU."
+          },
+          "DateEventOccuredEventDetail": {
+            "type": "string",
+            "description": "Date Event Occurred. Format YYYY-MM-DD."
+          },
+          "DateOfDiscoveryEventDetail": {
+            "type": "string",
+            "description": "Date of Discovery. Format YYYY-MM-DD."
+          },
+          "Originator": {
+            "type": "string",
+            "description": "Originator."
+          },
+          "QualityRepresentative": {
+            "type": "string",
+            "description": "Quality Representative."
+          },
+          "DescriptionEventDetail": {
+            "type": "string",
+            "description": "Description. Factual description: what was observed vs. the requirement, when, where, how it was detected, by whom (role) and how much. No root cause, blame or classification words."
+          },
+          "ContainmentActionEventDetail": {
+            "type": "string",
+            "description": "Containment Action(s). Containment actions taken: what, when, by whom, and where held material is now."
+          },
+          "BrandsEventDetail": {
+            "type": "string",
+            "description": "Brands."
+          },
+          "OtherPotentiallyImpactedPlantsEventDetail": {
+            "type": "string",
+            "description": "Other Potentially Impacted Plants."
+          },
+          "ItemNumberAffectedItems": {
+            "type": "string",
+            "description": "Item Number. Affected item number(s). NOMATERIAL only when no material at all is impacted. Never invent one."
+          },
+          "LotNumberAffectedItems": {
+            "type": "string",
+            "description": "Lot Number. Affected lot number(s); required unless the item is NOMATERIAL. Never invent one."
+          },
+          "ItemDescriptionAffectedItems": {
+            "type": "string",
+            "description": "Item Description."
+          },
+          "ItemTypeAffectedItems": {
+            "type": "string",
+            "description": "Item Type."
+          },
+          "QuantityOfImpactedMaterialAffectedItems": {
+            "type": "string",
+            "description": "Quantity of Impacted Material."
+          },
+          "DispositionAffectedItems": {
+            "type": "string",
+            "enum": [
+              "Accept – Investigation Confirmed in Spec",
+              "Concession",
+              "Hold",
+              "Regrade",
+              "Return",
+              "Rework",
+              "Scrap"
+            ],
+            "description": "Disposition. Product/material disposition (App. 9), decided by the Investigation Lead / QR. Only when the user states it."
+          },
+          "SupplierCms": {
+            "type": "string",
+            "description": "Supplier / CMS."
+          },
+          "ClassificationLevelEventClassification": {
+            "type": "string",
+            "enum": [
+              "Annotation",
+              "Low",
+              "Medium",
+              "High"
+            ],
+            "description": "Classification Level. Set by the Quality Representative per WKI0000234. Only when the user states it; never infer it."
+          },
+          "ImpactedQmsAreaEventClassification": {
+            "type": "string",
+            "description": "Impacted QMS Area."
+          },
+          "RegulatoryProfileEventClassification": {
+            "type": "string",
+            "enum": [
+              "Animal Nutrition",
+              "Cosmetic",
+              "Dietary Supplement",
+              "EPA",
+              "Food",
+              "Homeopathic Medicine",
+              "Medical Device",
+              "Natural Product",
+              "Non-Regulated",
+              "OTC Drug",
+              "Pharmaceutical Drug"
+            ],
+            "description": "Regulatory Profile."
+          },
+          "RegulatoryImpactEventClassification": {
+            "type": "string",
+            "description": "Regulatory Impact."
+          },
+          "BusinessImpactEventClassification": {
+            "type": "string",
+            "description": "Business Impact."
+          },
+          "ConsumerCustomerImpactEventClassification": {
+            "type": "string",
+            "description": "Consumer / Customer Impact."
+          },
+          "InternalProcessImpactEventClassification": {
+            "type": "string",
+            "description": "Internal Process Impact."
+          },
+          "CostOfPoorQualityEventClassification": {
+            "type": "string",
+            "description": "Cost of Poor Quality."
+          },
+          "BusinessImpactRationaleEventClassification": {
+            "type": "string",
+            "description": "Business Impact Rationale."
+          },
+          "AssociatedCaPaEventClassification": {
+            "type": "string",
+            "enum": [
+              "Yes",
+              "No"
+            ],
+            "description": "Associated CAPA. Decided by the Quality Representative (Promote to CAPA?). Only when the user states it."
+          },
+          "AdditionalApprovalRequiredEventClassification": {
+            "type": "string",
+            "enum": [
+              "Yes",
+              "No"
+            ],
+            "description": "Additional Approval Required."
+          },
+          "Impact_to_qms": {
+            "type": "string",
+            "description": "Impact to QMS."
+          },
+          "InvestigationLeadEventClassification": {
+            "type": "string",
+            "description": "Investigation Lead."
+          },
+          "Investigating_site": {
+            "type": "string",
+            "description": "Investigating Site."
+          },
+          "InvestigationStartDate": {
+            "type": "string",
+            "description": "Investigation Start Date. Format YYYY-MM-DD."
+          },
+          "InvestigationEndDate": {
+            "type": "string",
+            "description": "Investigation End Date. Format YYYY-MM-DD."
+          },
+          "InvestigationDueDateEventClassification": {
+            "type": "string",
+            "description": "Investigation Due Date. Format YYYY-MM-DD."
+          },
+          "Causes": {
+            "type": "string",
+            "description": "Causes. Cause category found by the investigation. Only when the user states it."
+          },
+          "CorrectionEventClassification": {
+            "type": "string",
+            "description": "Correction."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Open quality event panel",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://quality-investigations/investigation-panel.html",
+          "visibility": [
+            "model",
+            "app"
+          ]
+        },
+        "openai/outputTemplate": "ui://quality-investigations/investigation-panel.html",
+        "openai/widgetAccessible": true
+      }
+    },
+    {
+      "name": "update_investigation_draft",
+      "title": "Update the open quality event form",
+      "description": "Put details from the chat into the quality event form that is already open in the side panel. Call it whenever the user gives or corrects details (item, lot, quantity, containment, site, people...) while a panel is open, instead of opening a new panel. Pass the draftId from open_investigation_panel or from the panel's context, the fields you can fill, and chatContext with the user's message. When the user asks to fill the form from the conversation, pass everything from the conversation with onlyEmpty=true so values already in the form are kept. Never infer Classification Level, Associated CAPA, Causes, Correction or Disposition (Quality Representative / Investigation Lead decisions, WKI0000232 §7.2-7.4); set them only when the user states them. Never invent item or lot numbers. Does not save the record.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "draftId": {
+            "type": "string",
+            "description": "Draft id of the open panel, e.g. D-1a2b3c4d5e6f7a8b."
+          },
+          "chatContext": {
+            "type": "string",
+            "description": "The user's own words from this conversation that describe the event, copied verbatim. Include earlier messages, not only the latest one. The server fills any field you did not set from this text."
+          },
+          "onlyEmpty": {
+            "type": "boolean",
+            "description": "true = only fill fields that are empty in the form."
+          },
+          "Title": {
+            "type": "string",
+            "description": "Title. Short title of the quality event."
+          },
+          "EventSource": {
+            "type": "string",
+            "enum": [
+              "Audit-External",
+              "Audit-Internal",
+              "Consumer Complaint",
+              "Customer Complaint",
+              "Management Review",
+              "Plant",
+              "Quality Trends",
+              "Regulatory Monitoring",
+              "Supplier",
+              "Other"
+            ],
+            "description": "Event Source. Origin or trigger of the event (WKI0000232 App. 3): Plant = identified at a manufacturing site; Supplier = supplier notification or incoming inspection; Consumer Complaint = end user; Customer Complaint = retailer or distributor; Audit-Internal; Audit-External; Management Review; Quality Trends; Regulatory Monitoring; Other."
+          },
+          "WhereEventOccurredEventDetail": {
+            "type": "string",
+            "enum": [
+              "Distribution",
+              "Formulation",
+              "Incoming",
+              "Maintenance",
+              "Manufacturing",
+              "Packaging",
+              "Planning",
+              "QC Labs",
+              "Other"
+            ],
+            "description": "Where Event Occurred. Where it was detected, observed or took place (App. 4): Formulation, Manufacturing (inside primary packaging, e.g. gummy, pod), Packaging, QC Labs, Incoming (receiving/inspection), Maintenance, Planning, Distribution (left site control), Other."
+          },
+          "ReportingSiteEventDetail": {
+            "type": "string",
+            "description": "Reporting Site."
+          },
+          "SbuEventDetail": {
+            "type": "string",
+            "description": "SBU."
+          },
+          "DateEventOccuredEventDetail": {
+            "type": "string",
+            "description": "Date Event Occurred. Format YYYY-MM-DD."
+          },
+          "DateOfDiscoveryEventDetail": {
+            "type": "string",
+            "description": "Date of Discovery. Format YYYY-MM-DD."
+          },
+          "Originator": {
+            "type": "string",
+            "description": "Originator."
+          },
+          "QualityRepresentative": {
+            "type": "string",
+            "description": "Quality Representative."
+          },
+          "DescriptionEventDetail": {
+            "type": "string",
+            "description": "Description. Factual description: what was observed vs. the requirement, when, where, how it was detected, by whom (role) and how much. No root cause, blame or classification words."
+          },
+          "ContainmentActionEventDetail": {
+            "type": "string",
+            "description": "Containment Action(s). Containment actions taken: what, when, by whom, and where held material is now."
+          },
+          "BrandsEventDetail": {
+            "type": "string",
+            "description": "Brands."
+          },
+          "OtherPotentiallyImpactedPlantsEventDetail": {
+            "type": "string",
+            "description": "Other Potentially Impacted Plants."
+          },
+          "ItemNumberAffectedItems": {
+            "type": "string",
+            "description": "Item Number. Affected item number(s). NOMATERIAL only when no material at all is impacted. Never invent one."
+          },
+          "LotNumberAffectedItems": {
+            "type": "string",
+            "description": "Lot Number. Affected lot number(s); required unless the item is NOMATERIAL. Never invent one."
+          },
+          "ItemDescriptionAffectedItems": {
+            "type": "string",
+            "description": "Item Description."
+          },
+          "ItemTypeAffectedItems": {
+            "type": "string",
+            "description": "Item Type."
+          },
+          "QuantityOfImpactedMaterialAffectedItems": {
+            "type": "string",
+            "description": "Quantity of Impacted Material."
+          },
+          "DispositionAffectedItems": {
+            "type": "string",
+            "enum": [
+              "Accept – Investigation Confirmed in Spec",
+              "Concession",
+              "Hold",
+              "Regrade",
+              "Return",
+              "Rework",
+              "Scrap"
+            ],
+            "description": "Disposition. Product/material disposition (App. 9), decided by the Investigation Lead / QR. Only when the user states it."
+          },
+          "SupplierCms": {
+            "type": "string",
+            "description": "Supplier / CMS."
+          },
+          "ClassificationLevelEventClassification": {
+            "type": "string",
+            "enum": [
+              "Annotation",
+              "Low",
+              "Medium",
+              "High"
+            ],
+            "description": "Classification Level. Set by the Quality Representative per WKI0000234. Only when the user states it; never infer it."
+          },
+          "ImpactedQmsAreaEventClassification": {
+            "type": "string",
+            "description": "Impacted QMS Area."
+          },
+          "RegulatoryProfileEventClassification": {
+            "type": "string",
+            "enum": [
+              "Animal Nutrition",
+              "Cosmetic",
+              "Dietary Supplement",
+              "EPA",
+              "Food",
+              "Homeopathic Medicine",
+              "Medical Device",
+              "Natural Product",
+              "Non-Regulated",
+              "OTC Drug",
+              "Pharmaceutical Drug"
+            ],
+            "description": "Regulatory Profile."
+          },
+          "RegulatoryImpactEventClassification": {
+            "type": "string",
+            "description": "Regulatory Impact."
+          },
+          "BusinessImpactEventClassification": {
+            "type": "string",
+            "description": "Business Impact."
+          },
+          "ConsumerCustomerImpactEventClassification": {
+            "type": "string",
+            "description": "Consumer / Customer Impact."
+          },
+          "InternalProcessImpactEventClassification": {
+            "type": "string",
+            "description": "Internal Process Impact."
+          },
+          "CostOfPoorQualityEventClassification": {
+            "type": "string",
+            "description": "Cost of Poor Quality."
+          },
+          "BusinessImpactRationaleEventClassification": {
+            "type": "string",
+            "description": "Business Impact Rationale."
+          },
+          "AssociatedCaPaEventClassification": {
+            "type": "string",
+            "enum": [
+              "Yes",
+              "No"
+            ],
+            "description": "Associated CAPA. Decided by the Quality Representative (Promote to CAPA?). Only when the user states it."
+          },
+          "AdditionalApprovalRequiredEventClassification": {
+            "type": "string",
+            "enum": [
+              "Yes",
+              "No"
+            ],
+            "description": "Additional Approval Required."
+          },
+          "Impact_to_qms": {
+            "type": "string",
+            "description": "Impact to QMS."
+          },
+          "InvestigationLeadEventClassification": {
+            "type": "string",
+            "description": "Investigation Lead."
+          },
+          "Investigating_site": {
+            "type": "string",
+            "description": "Investigating Site."
+          },
+          "InvestigationStartDate": {
+            "type": "string",
+            "description": "Investigation Start Date. Format YYYY-MM-DD."
+          },
+          "InvestigationEndDate": {
+            "type": "string",
+            "description": "Investigation End Date. Format YYYY-MM-DD."
+          },
+          "InvestigationDueDateEventClassification": {
+            "type": "string",
+            "description": "Investigation Due Date. Format YYYY-MM-DD."
+          },
+          "Causes": {
+            "type": "string",
+            "description": "Causes. Cause category found by the investigation. Only when the user states it."
+          },
+          "CorrectionEventClassification": {
+            "type": "string",
+            "description": "Correction."
+          }
+        },
+        "required": [
+          "draftId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Update the open quality event form",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "investigation_draft_sync",
+      "title": "Sync the quality event panel",
+      "description": "Used by the side panel only: sends the user's edits and returns changes made from chat since sinceVersion.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "draftId": {
+            "type": "string"
+          },
+          "sinceVersion": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "edits": {
+            "type": "object",
+            "properties": {
+              "Title": {
+                "type": "string",
+                "description": "Title. Short title of the quality event."
+              },
+              "EventSource": {
+                "type": "string",
+                "enum": [
+                  "Audit-External",
+                  "Audit-Internal",
+                  "Consumer Complaint",
+                  "Customer Complaint",
+                  "Management Review",
+                  "Plant",
+                  "Quality Trends",
+                  "Regulatory Monitoring",
+                  "Supplier",
+                  "Other"
+                ],
+                "description": "Event Source. Origin or trigger of the event (WKI0000232 App. 3): Plant = identified at a manufacturing site; Supplier = supplier notification or incoming inspection; Consumer Complaint = end user; Customer Complaint = retailer or distributor; Audit-Internal; Audit-External; Management Review; Quality Trends; Regulatory Monitoring; Other."
+              },
+              "WhereEventOccurredEventDetail": {
+                "type": "string",
+                "enum": [
+                  "Distribution",
+                  "Formulation",
+                  "Incoming",
+                  "Maintenance",
+                  "Manufacturing",
+                  "Packaging",
+                  "Planning",
+                  "QC Labs",
+                  "Other"
+                ],
+                "description": "Where Event Occurred. Where it was detected, observed or took place (App. 4): Formulation, Manufacturing (inside primary packaging, e.g. gummy, pod), Packaging, QC Labs, Incoming (receiving/inspection), Maintenance, Planning, Distribution (left site control), Other."
+              },
+              "ReportingSiteEventDetail": {
+                "type": "string",
+                "description": "Reporting Site."
+              },
+              "SbuEventDetail": {
+                "type": "string",
+                "description": "SBU."
+              },
+              "DateEventOccuredEventDetail": {
+                "type": "string",
+                "description": "Date Event Occurred. Format YYYY-MM-DD."
+              },
+              "DateOfDiscoveryEventDetail": {
+                "type": "string",
+                "description": "Date of Discovery. Format YYYY-MM-DD."
+              },
+              "Originator": {
+                "type": "string",
+                "description": "Originator."
+              },
+              "QualityRepresentative": {
+                "type": "string",
+                "description": "Quality Representative."
+              },
+              "DescriptionEventDetail": {
+                "type": "string",
+                "description": "Description. Factual description: what was observed vs. the requirement, when, where, how it was detected, by whom (role) and how much. No root cause, blame or classification words."
+              },
+              "ContainmentActionEventDetail": {
+                "type": "string",
+                "description": "Containment Action(s). Containment actions taken: what, when, by whom, and where held material is now."
+              },
+              "BrandsEventDetail": {
+                "type": "string",
+                "description": "Brands."
+              },
+              "OtherPotentiallyImpactedPlantsEventDetail": {
+                "type": "string",
+                "description": "Other Potentially Impacted Plants."
+              },
+              "ItemNumberAffectedItems": {
+                "type": "string",
+                "description": "Item Number. Affected item number(s). NOMATERIAL only when no material at all is impacted. Never invent one."
+              },
+              "LotNumberAffectedItems": {
+                "type": "string",
+                "description": "Lot Number. Affected lot number(s); required unless the item is NOMATERIAL. Never invent one."
+              },
+              "ItemDescriptionAffectedItems": {
+                "type": "string",
+                "description": "Item Description."
+              },
+              "ItemTypeAffectedItems": {
+                "type": "string",
+                "description": "Item Type."
+              },
+              "QuantityOfImpactedMaterialAffectedItems": {
+                "type": "string",
+                "description": "Quantity of Impacted Material."
+              },
+              "DispositionAffectedItems": {
+                "type": "string",
+                "enum": [
+                  "Accept – Investigation Confirmed in Spec",
+                  "Concession",
+                  "Hold",
+                  "Regrade",
+                  "Return",
+                  "Rework",
+                  "Scrap"
+                ],
+                "description": "Disposition. Product/material disposition (App. 9), decided by the Investigation Lead / QR. Only when the user states it."
+              },
+              "SupplierCms": {
+                "type": "string",
+                "description": "Supplier / CMS."
+              },
+              "ClassificationLevelEventClassification": {
+                "type": "string",
+                "enum": [
+                  "Annotation",
+                  "Low",
+                  "Medium",
+                  "High"
+                ],
+                "description": "Classification Level. Set by the Quality Representative per WKI0000234. Only when the user states it; never infer it."
+              },
+              "ImpactedQmsAreaEventClassification": {
+                "type": "string",
+                "description": "Impacted QMS Area."
+              },
+              "RegulatoryProfileEventClassification": {
+                "type": "string",
+                "enum": [
+                  "Animal Nutrition",
+                  "Cosmetic",
+                  "Dietary Supplement",
+                  "EPA",
+                  "Food",
+                  "Homeopathic Medicine",
+                  "Medical Device",
+                  "Natural Product",
+                  "Non-Regulated",
+                  "OTC Drug",
+                  "Pharmaceutical Drug"
+                ],
+                "description": "Regulatory Profile."
+              },
+              "RegulatoryImpactEventClassification": {
+                "type": "string",
+                "description": "Regulatory Impact."
+              },
+              "BusinessImpactEventClassification": {
+                "type": "string",
+                "description": "Business Impact."
+              },
+              "ConsumerCustomerImpactEventClassification": {
+                "type": "string",
+                "description": "Consumer / Customer Impact."
+              },
+              "InternalProcessImpactEventClassification": {
+                "type": "string",
+                "description": "Internal Process Impact."
+              },
+              "CostOfPoorQualityEventClassification": {
+                "type": "string",
+                "description": "Cost of Poor Quality."
+              },
+              "BusinessImpactRationaleEventClassification": {
+                "type": "string",
+                "description": "Business Impact Rationale."
+              },
+              "AssociatedCaPaEventClassification": {
+                "type": "string",
+                "enum": [
+                  "Yes",
+                  "No"
+                ],
+                "description": "Associated CAPA. Decided by the Quality Representative (Promote to CAPA?). Only when the user states it."
+              },
+              "AdditionalApprovalRequiredEventClassification": {
+                "type": "string",
+                "enum": [
+                  "Yes",
+                  "No"
+                ],
+                "description": "Additional Approval Required."
+              },
+              "Impact_to_qms": {
+                "type": "string",
+                "description": "Impact to QMS."
+              },
+              "InvestigationLeadEventClassification": {
+                "type": "string",
+                "description": "Investigation Lead."
+              },
+              "Investigating_site": {
+                "type": "string",
+                "description": "Investigating Site."
+              },
+              "InvestigationStartDate": {
+                "type": "string",
+                "description": "Investigation Start Date. Format YYYY-MM-DD."
+              },
+              "InvestigationEndDate": {
+                "type": "string",
+                "description": "Investigation End Date. Format YYYY-MM-DD."
+              },
+              "InvestigationDueDateEventClassification": {
+                "type": "string",
+                "description": "Investigation Due Date. Format YYYY-MM-DD."
+              },
+              "Causes": {
+                "type": "string",
+                "description": "Causes. Cause category found by the investigation. Only when the user states it."
+              },
+              "CorrectionEventClassification": {
+                "type": "string",
+                "description": "Correction."
+              }
+            },
+            "additionalProperties": false
+          },
+          "markAutoOpened": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "draftId"
+        ],
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Sync the quality event panel",
+        "readOnlyHint": true,
+        "idempotentHint": true,
+        "openWorldHint": false
+      },
+      "_meta": {
+        "ui": {
+          "resourceUri": "ui://quality-investigations/investigation-panel.html",
+          "visibility": [
+            "app"
+          ]
+        },
+        "openai/outputTemplate": "ui://quality-investigations/investigation-panel.html",
+        "openai/widgetAccessible": true
+      }
+    },
+    {
+      "name": "save_investigation",
+      "title": "Save quality event",
+      "description": "Create or update a quality event record in this app. Omit investigationId to create a new event (required: Event Source, Where Event Occurred, Description, Containment Action(s), Item Number, Lot Number (Lot Number not needed when Item Number is NOMATERIAL)). Pass investigationId to update only the fields supplied. Status and the workflow dates belong to Agile PQM and can't be set. Normally called from the side panel when the user presses Save; call it directly only when the user explicitly asks you to save.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "investigationId": {
+            "type": "string",
+            "description": "Number of the record to update. Omit to create."
+          },
+          "draftId": {
+            "type": "string",
+            "description": "Draft id of the panel the values come from, if any."
+          },
+          "Title": {
+            "type": "string",
+            "description": "Title. Short title of the quality event."
+          },
+          "EventSource": {
+            "type": "string",
+            "enum": [
+              "Audit-External",
+              "Audit-Internal",
+              "Consumer Complaint",
+              "Customer Complaint",
+              "Management Review",
+              "Plant",
+              "Quality Trends",
+              "Regulatory Monitoring",
+              "Supplier",
+              "Other"
+            ],
+            "description": "Event Source. Origin or trigger of the event (WKI0000232 App. 3): Plant = identified at a manufacturing site; Supplier = supplier notification or incoming inspection; Consumer Complaint = end user; Customer Complaint = retailer or distributor; Audit-Internal; Audit-External; Management Review; Quality Trends; Regulatory Monitoring; Other."
+          },
+          "WhereEventOccurredEventDetail": {
+            "type": "string",
+            "enum": [
+              "Distribution",
+              "Formulation",
+              "Incoming",
+              "Maintenance",
+              "Manufacturing",
+              "Packaging",
+              "Planning",
+              "QC Labs",
+              "Other"
+            ],
+            "description": "Where Event Occurred. Where it was detected, observed or took place (App. 4): Formulation, Manufacturing (inside primary packaging, e.g. gummy, pod), Packaging, QC Labs, Incoming (receiving/inspection), Maintenance, Planning, Distribution (left site control), Other."
+          },
+          "ReportingSiteEventDetail": {
+            "type": "string",
+            "description": "Reporting Site."
+          },
+          "SbuEventDetail": {
+            "type": "string",
+            "description": "SBU."
+          },
+          "DateEventOccuredEventDetail": {
+            "type": "string",
+            "description": "Date Event Occurred. Format YYYY-MM-DD."
+          },
+          "DateOfDiscoveryEventDetail": {
+            "type": "string",
+            "description": "Date of Discovery. Format YYYY-MM-DD."
+          },
+          "Originator": {
+            "type": "string",
+            "description": "Originator."
+          },
+          "QualityRepresentative": {
+            "type": "string",
+            "description": "Quality Representative."
+          },
+          "DescriptionEventDetail": {
+            "type": "string",
+            "description": "Description. Factual description: what was observed vs. the requirement, when, where, how it was detected, by whom (role) and how much. No root cause, blame or classification words."
+          },
+          "ContainmentActionEventDetail": {
+            "type": "string",
+            "description": "Containment Action(s). Containment actions taken: what, when, by whom, and where held material is now."
+          },
+          "BrandsEventDetail": {
+            "type": "string",
+            "description": "Brands."
+          },
+          "OtherPotentiallyImpactedPlantsEventDetail": {
+            "type": "string",
+            "description": "Other Potentially Impacted Plants."
+          },
+          "ItemNumberAffectedItems": {
+            "type": "string",
+            "description": "Item Number. Affected item number(s). NOMATERIAL only when no material at all is impacted. Never invent one."
+          },
+          "LotNumberAffectedItems": {
+            "type": "string",
+            "description": "Lot Number. Affected lot number(s); required unless the item is NOMATERIAL. Never invent one."
+          },
+          "ItemDescriptionAffectedItems": {
+            "type": "string",
+            "description": "Item Description."
+          },
+          "ItemTypeAffectedItems": {
+            "type": "string",
+            "description": "Item Type."
+          },
+          "QuantityOfImpactedMaterialAffectedItems": {
+            "type": "string",
+            "description": "Quantity of Impacted Material."
+          },
+          "DispositionAffectedItems": {
+            "type": "string",
+            "enum": [
+              "Accept – Investigation Confirmed in Spec",
+              "Concession",
+              "Hold",
+              "Regrade",
+              "Return",
+              "Rework",
+              "Scrap"
+            ],
+            "description": "Disposition. Product/material disposition (App. 9), decided by the Investigation Lead / QR. Only when the user states it."
+          },
+          "SupplierCms": {
+            "type": "string",
+            "description": "Supplier / CMS."
+          },
+          "ClassificationLevelEventClassification": {
+            "type": "string",
+            "enum": [
+              "Annotation",
+              "Low",
+              "Medium",
+              "High"
+            ],
+            "description": "Classification Level. Set by the Quality Representative per WKI0000234. Only when the user states it; never infer it."
+          },
+          "ImpactedQmsAreaEventClassification": {
+            "type": "string",
+            "description": "Impacted QMS Area."
+          },
+          "RegulatoryProfileEventClassification": {
+            "type": "string",
+            "enum": [
+              "Animal Nutrition",
+              "Cosmetic",
+              "Dietary Supplement",
+              "EPA",
+              "Food",
+              "Homeopathic Medicine",
+              "Medical Device",
+              "Natural Product",
+              "Non-Regulated",
+              "OTC Drug",
+              "Pharmaceutical Drug"
+            ],
+            "description": "Regulatory Profile."
+          },
+          "RegulatoryImpactEventClassification": {
+            "type": "string",
+            "description": "Regulatory Impact."
+          },
+          "BusinessImpactEventClassification": {
+            "type": "string",
+            "description": "Business Impact."
+          },
+          "ConsumerCustomerImpactEventClassification": {
+            "type": "string",
+            "description": "Consumer / Customer Impact."
+          },
+          "InternalProcessImpactEventClassification": {
+            "type": "string",
+            "description": "Internal Process Impact."
+          },
+          "CostOfPoorQualityEventClassification": {
+            "type": "string",
+            "description": "Cost of Poor Quality."
+          },
+          "BusinessImpactRationaleEventClassification": {
+            "type": "string",
+            "description": "Business Impact Rationale."
+          },
+          "AssociatedCaPaEventClassification": {
+            "type": "string",
+            "enum": [
+              "Yes",
+              "No"
+            ],
+            "description": "Associated CAPA. Decided by the Quality Representative (Promote to CAPA?). Only when the user states it."
+          },
+          "AdditionalApprovalRequiredEventClassification": {
+            "type": "string",
+            "enum": [
+              "Yes",
+              "No"
+            ],
+            "description": "Additional Approval Required."
+          },
+          "Impact_to_qms": {
+            "type": "string",
+            "description": "Impact to QMS."
+          },
+          "InvestigationLeadEventClassification": {
+            "type": "string",
+            "description": "Investigation Lead."
+          },
+          "Investigating_site": {
+            "type": "string",
+            "description": "Investigating Site."
+          },
+          "InvestigationStartDate": {
+            "type": "string",
+            "description": "Investigation Start Date. Format YYYY-MM-DD."
+          },
+          "InvestigationEndDate": {
+            "type": "string",
+            "description": "Investigation End Date. Format YYYY-MM-DD."
+          },
+          "InvestigationDueDateEventClassification": {
+            "type": "string",
+            "description": "Investigation Due Date. Format YYYY-MM-DD."
+          },
+          "Causes": {
+            "type": "string",
+            "description": "Causes. Cause category found by the investigation. Only when the user states it."
+          },
+          "CorrectionEventClassification": {
+            "type": "string",
+            "description": "Correction."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "Save quality event",
+        "readOnlyHint": false,
+        "destructiveHint": false,
+        "idempotentHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "list_investigations",
+      "title": "List quality events",
+      "description": "List quality events saved in this app, newest first. Optionally filter by status, classification level or a search term (number, title, description, item, lot, site). Events that are only in Fabric aren't listed; open those by number.",
+      "inputSchema": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "Initiate",
+              "Evaluate",
+              "Investigate",
+              "Approval",
+              "Additional Approval",
+              "Action",
+              "Verify",
+              "Closed"
+            ]
+          },
+          "classificationLevel": {
+            "type": "string",
+            "enum": [
+              "Annotation",
+              "Low",
+              "Medium",
+              "High"
+            ]
+          },
+          "search": {
+            "type": "string",
+            "description": "Free-text match on number, title, description, item, lot or site."
+          }
+        },
+        "additionalProperties": false
+      },
+      "annotations": {
+        "title": "List quality events",
+        "readOnlyHint": true,
+        "openWorldHint": false
+      }
+    }
+  ]
+}

@@ -1,0 +1,138 @@
+
+> quality-investigations-mcp@1.3.0 fabric:check:mock
+> node scripts/fabric-check.mjs --mock EVT00017905
+
+Fabric data agent check (local mock: dev/mock-fabric-data-agent.mjs)
+  URL:  http://127.0.0.1:44203/mcp
+  Auth: none
+
+1. Sign in, connect and list the tool … OK (0.1 s)
+   Server:   QualityInvestigationsDataAgent (local mock) 0.0.1
+   Tool:     QualityInvestigationsDataAgent  (question argument: userQuestion)
+
+2. Ask the data agent for EVT00017905 …
+   Question sent:
+     Find the quality event whose Number is exactly "EVT00017905". Return only that one record as a single JSON object and no other text, with exactly these keys: Number, EventSource, ReportingSiteEventDetail, DescriptionEventDetail, Status, DateOfDiscoveryEventDetail, ClassificationLevelEventClassification, Title, SbuEventDetail, DateEventOccuredEventDetail, ItemNumberAffectedItems, LotNumberAffectedItems, DateOriginated, DateSubmitted, DateReleased, Originator, QualityRepresentative, ContainmentActionEventDetail, WhereEventOccurredEventDetail, OtherPotentiallyImpactedPlantsEventDetail, InvestigationLeadEventClassification, InvestigationDueDateEventClassification, ImpactedQmsAreaEventClassification, RegulatoryProfileEventClassification, CostOfPoorQualityEventClassification, AssociatedCaPaEventClassification, AdditionalApprovalRequiredEventClassification, BusinessImpactEventClassification, BusinessImpactRationaleEventClassification, ConsumerCustomerImpactEventClassification, CorrectionEventClassification, InternalProcessImpactEventClassification, FinalCompleteDate, SupplierCms, RegulatoryImpactEventClassification, DispositionAffectedItems, ItemDescriptionAffectedItems, ItemTypeAffectedItems, QuantityOfImpactedMaterialAffectedItems, BrandsEventDetail, InvestigationStartDate, InvestigationEndDate, Action_date, Approval_date, Additional_approval_date, Investigating_site, Causes, Orig_investn_due_date, Num_of_extns, Last_extn_approval_date, Impact_to_qms. Use "" for values you don't have. If no quality event has that Number, return {"notFound": true}.
+   Answered in 0.0 s. Raw answer:
+     ```json
+     {
+       "Number": "EVT00017905",
+       "EventSource": "Plant",
+       "ReportingSiteEventDetail": "York_1004",
+       "DescriptionEventDetail": "On 06-19-23 at 0821 the VMS Lab BioCold Room went above the acceptable range for humidity (>65%RH) and remains out of range for a timeframe exceeding 24 hours.",
+       "Status": "Closed",
+       "DateOfDiscoveryEventDetail": "20-JUN-23",
+       "ClassificationLevelEventClassification": "Annotation",
+       "Title": "Product/Performance/Design-Lab NC (BioCold Room OOT for Humidity)",
+       "SbuEventDetail": "HW - VMS",
+       "DateEventOccuredEventDetail": "20-JUN-23",
+       "ItemNumberAffectedItems": "",
+       "LotNumberAffectedItems": "",
+       "DateOriginated": "20-JUN-23",
+       "DateSubmitted": "28-JUN-23",
+       "DateReleased": "02-AUG-23",
+       "Originator": "Melissa Gladfelter",
+       "QualityRepresentative": "Ethan Courtney",
+       "ContainmentActionEventDetail": "VMS Manager and Maintenance team were notified. Maintenance ticket 10581640 was submitted.",
+       "WhereEventOccurredEventDetail": "QC Lab",
+       "OtherPotentiallyImpactedPlantsEventDetail": "",
+       "InvestigationLeadEventClassification": "Melissa Gladfelter",
+       "InvestigationDueDateEventClassification": "03-AUG-23",
+       "ImpactedQmsAreaEventClassification": "Laboratory Controls",
+       "RegulatoryProfileEventClassification": "Dietary Supplement",
+       "CostOfPoorQualityEventClassification": "65.5",
+       "AssociatedCaPaEventClassification": "No",
+       "AdditionalApprovalRequiredEventClassification": "No",
+       "BusinessImpactEventClassification": "A",
+       "BusinessImpactRationaleEventClassification": "No rework; scrap; or downtime due to this issue.",
+       "ConsumerCustomerImpactEventClassification": "A",
+       "CorrectionEventClassification": "Walton closed one of the chillers.",
+       "InternalProcessImpactEventClassification": "A",
+       "FinalCompleteDate": "02-AUG-2023 00:08:26",
+       "SupplierCms": "",
+       "RegulatoryImpactEventClassification": "2",
+       "DispositionAffectedItems": "",
+       "ItemDescriptionAffectedItems": "",
+       "ItemTypeAffectedItems": "",
+       "QuantityOfImpactedMaterialAffectedItems": "",
+       "BrandsEventDetail": "",
+       "InvestigationStartDate": "28-JUN-23",
+       "InvestigationEndDate": "31-JUL-23",
+       "Action_date": "02-AUG-23",
+       "Approval_date": "02-AUG-23",
+       "Additional_approval_date": "02-AUG-23",
+       "Investigating_site": "York_1004",
+       "Causes": "Environment",
+       "Orig_investn_due_date": "03-AUG-23",
+       "Num_of_extns": "0",
+       "Last_extn_approval_date": "",
+       "Impact_to_qms": ""
+     }
+     ```
+
+3. What the side panel would show
+   Parsed as: json
+
+   Event
+     Title                              Product/Performance/Design-Lab NC (BioCold Room OOT for Humidity)
+     Event Source                       Plant
+     Where Event Occurred               QC Labs
+     Reporting Site                     York_1004
+     SBU                                HW - VMS
+     Date Event Occurred                2023-06-20
+     Date of Discovery                  2023-06-20
+     Originator                         Melissa Gladfelter
+     Quality Representative             Ethan Courtney
+     Description                        On 06-19-23 at 0821 the VMS Lab BioCold Room went above the acceptable range for humidity 
+     Containment Action(s)              VMS Manager and Maintenance team were notified. Maintenance ticket 10581640 was submitted.
+     Brands                             —
+     Other Potentially Impacted Plants  —
+
+   Affected items
+     Item Number                        —
+     Lot Number                         —
+     Item Description                   —
+     Item Type                          —
+     Quantity of Impacted Material      —
+     Disposition                        —
+     Supplier / CMS                     —
+
+   Classification
+     Classification Level               Annotation
+     Impacted QMS Area                  Laboratory Controls
+     Regulatory Profile                 Dietary Supplement
+     Regulatory Impact                  2
+     Business Impact                    A
+     Consumer / Customer Impact         A
+     Internal Process Impact            A
+     Cost of Poor Quality               65.5
+     Business Impact Rationale          No rework; scrap; or downtime due to this issue.
+     Associated CAPA                    No
+     Additional Approval Required       No
+     Impact to QMS                      —
+
+   Investigation and correction
+     Investigation Lead                 Melissa Gladfelter
+     Investigating Site                 York_1004
+     Investigation Start Date           2023-06-28
+     Investigation End Date             2023-07-31
+     Investigation Due Date             2023-08-03
+     Causes                             Environment
+     Correction                         Walton closed one of the chillers.
+
+   Record history
+     Status                             Closed
+     Date Originated                    2023-06-20
+     Date Submitted                     2023-06-28
+     Date Released                      2023-08-02
+     Approval Date                      2023-08-02
+     Additional Approval Date           2023-08-02
+     Action Date                        2023-08-02
+     Final Complete Date                2023-08-02 00:08:26
+     Original Investigation Due Date    2023-08-03
+     Number of Extensions               0
+     Last Extension Approval Date       —
+
+   39 of 50 fields filled.
+
+✔ EVT00017905 maps onto the form. Open it at http://localhost:3000/dev after npm run dev.

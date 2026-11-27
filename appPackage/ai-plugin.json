@@ -1,0 +1,86 @@
+{
+ "$schema": "https://developer.microsoft.com/json-schemas/copilot/plugin/v2.4/schema.json",
+ "schema_version": "v2.4",
+ "name_for_human": "Quality Investigations",
+ "namespace": "qualityinvestigations",
+ "description_for_human": "Report, update and find quality events (Agile PQM EVT records).",
+ "description_for_model": "Quality event workflow (Agile PQM EVT records). open_investigation_panel opens the side-panel form: a new event filled from the conversation, or an existing one (by EVT number) read from the Fabric data agent. While the form is open, update_investigation_draft puts new details from the chat into it. save_investigation saves an event in this app (not in Agile PQM); list_investigations lists events saved in this app.",
+ "functions": [
+  {
+   "name": "open_investigation_panel",
+   "description": "Open the Quality Event side panel: a new event filled from the conversation, or an existing event by EVT number, read from the Fabric data agent.",
+   "capabilities": {
+    "security_info": {
+     "data_handling": [
+      "GetPrivateData"
+     ]
+    }
+   }
+  },
+  {
+   "name": "update_investigation_draft",
+   "description": "Put details the user gives in chat into the quality event form that is already open in the side panel. Does not save.",
+   "capabilities": {
+    "security_info": {
+     "data_handling": [
+      "DataTransform"
+     ]
+    }
+   }
+  },
+  {
+   "name": "investigation_draft_sync",
+   "description": "Used by the side panel only, to exchange edits with the chat. Not for the model.",
+   "capabilities": {
+    "security_info": {
+     "data_handling": [
+      "DataTransform"
+     ]
+    }
+   }
+  },
+  {
+   "name": "save_investigation",
+   "description": "Create or update a quality event in this app (not in Agile PQM). Usually invoked from the side panel Save button.",
+   "capabilities": {
+    "security_info": {
+     "data_handling": [
+      "ResourceStateUpdate"
+     ]
+    }
+   }
+  },
+  {
+   "name": "list_investigations",
+   "description": "List quality events saved in this app, optionally filtered by status, classification level or search text.",
+   "capabilities": {
+    "security_info": {
+     "data_handling": [
+      "GetPrivateData"
+     ]
+    }
+   }
+  }
+ ],
+ "runtimes": [
+  {
+   "type": "RemoteMCPServer",
+   "auth": {
+    "type": "None"
+   },
+   "run_for_functions": [
+    "open_investigation_panel",
+    "update_investigation_draft",
+    "investigation_draft_sync",
+    "save_investigation",
+    "list_investigations"
+   ],
+   "spec": {
+    "url": "${{MCP_SERVER_URL}}",
+    "mcp_tool_description": {
+     "file": "mcp-tools.json"
+    }
+   }
+  }
+ ]
+}

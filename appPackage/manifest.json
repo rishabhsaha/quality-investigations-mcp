@@ -1,0 +1,37 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/teams/v1.19/MicrosoftTeams.schema.json",
+  "manifestVersion": "1.19",
+  "version": "1.0.0",
+  "id": "${{TEAMS_APP_ID}}",
+  "developer": {
+    "name": "Contoso Quality",
+    "websiteUrl": "https://www.contoso.com",
+    "privacyUrl": "https://www.contoso.com/privacy",
+    "termsOfUseUrl": "https://www.contoso.com/terms"
+  },
+  "icons": {
+    "color": "color.png",
+    "outline": "outline.png"
+  },
+  "name": {
+    "short": "Quality Investigations${{APP_NAME_SUFFIX}}",
+    "full": "Quality Investigations agent for Microsoft 365 Copilot"
+  },
+  "description": {
+    "short": "Capture and track quality investigations from Copilot Chat.",
+    "full": "Log deviations, nonconformances, complaints and other quality events from Microsoft 365 Copilot Chat. A side-panel form captures the event, containment, root cause and CAPA details, and saves the investigation record."
+  },
+  "accentColor": "#0F6CBD",
+  "copilotAgents": {
+    "declarativeAgents": [
+      {
+        "id": "qualityInvestigationsAgent",
+        "file": "declarativeAgent.json"
+      }
+    ]
+  },
+  "permissions": [
+    "identity"
+  ],
+  "validDomains": []
+}
