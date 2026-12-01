@@ -3,3 +3,4 @@ appPackage/build/
 server/data/investigations.json
 env/.env.*.user
 env/server.env
+/*.zip

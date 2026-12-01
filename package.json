@@ -18,6 +18,8 @@
     "dev:env": "node --env-file=env/server.env server/server.mjs --dev",
     "fabric:check": "node --env-file=env/server.env scripts/fabric-check.mjs",
     "fabric:check:mock": "node scripts/fabric-check.mjs --mock",
-    "fabric:diagnose": "node scripts/fabric-diagnose.mjs"
+    "fabric:diagnose": "node scripts/fabric-diagnose.mjs",
+    "azure:zip": "node scripts/azure-zip.mjs",
+    "azure:smoke": "node scripts/azure-smoke.mjs"
   }
 }

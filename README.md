@@ -23,6 +23,7 @@ Copilot Chat ──► declarative agent ──► this MCP server (/mcp)
 [Where the mappings and templates live](#where-the-mappings-and-templates-live) ·
 [Run it locally](#run-it-locally) ·
 [Put it in Microsoft 365 Copilot](#put-it-in-microsoft-365-copilot) ·
+[Deploy to Azure App Service](DEPLOY-AZURE.md) ·
 [Project layout](#project-layout) ·
 [Before production](#before-production) ·
 [Appendix: field-by-field mapping](#appendix-field-by-field-mapping)
@@ -32,14 +33,19 @@ Copilot Chat ──► declarative agent ──► this MCP server (/mcp)
 Requires Node.js 22+. No `npm install` needed.
 
 ```bash
-npm test                                    # 48 tests (one of them runs once you've saved answers from your data agent)
+npm test                                    # 55 tests (one of them runs once you've saved answers from your data agent)
 npm run dev                                 # http://localhost:3000/dev: mock Copilot host + mock Fabric data agent
 npm run fabric:check:mock -- EVT00017905    # how the mock data agent's answer maps onto the form
 npm run fabric:check -- EVT00017905         # the same for your real data agent (needs env/server.env and az login)
 npm run fabric:check -- EVT00017905 --save  # ...and keep its exact answer in dev/fixtures/real/
 npm run fabric:diagnose -- dev/fixtures/real/EVT00017905.json   # why that answer does or doesn't map, step by step
 npm run dev:env                             # mock Copilot host + your real data agent
+npm run azure:zip                           # the zip for Azure App Service, and a check of its two settings files
+npm run azure:smoke -- https://<host> EVT00017905   # a hosted server, end to end, without Copilot
 ```
+
+To host it in **Azure App Service** with one app on the mock data agent and one on your real data agent, each with its own
+settings file kept in `deploy/azure/`, follow [DEPLOY-AZURE.md](DEPLOY-AZURE.md).
 
 If your data agent's answer looks right but the panel says it **isn't a record the panel can read**, follow
 [When the panel can't read your data agent's answer](#when-the-panel-cant-read-your-data-agents-answer).
@@ -507,7 +513,7 @@ Each of these was tried on a copy of the project, and `npm test` passed afterwar
 
 | Command | What it does |
 |---|---|
-| `npm test` | 48 tests: MCP protocol, tools, drafts, extraction, Fabric client and mapping, answer repairs and diagnosis, your saved answers, mapping log, the panel against a simulated host |
+| `npm test` | 55 tests: MCP protocol, tools, drafts, extraction, Fabric client and mapping, answer repairs and diagnosis, your saved answers, mapping log, the panel against a simulated host, the App Service zip and settings files |
 | `npm run dev` | server + **mock Copilot host** at http://localhost:3000/dev + **mock Fabric data agent**; `[mapping]` log on |
 | `npm run dev:env` | the same, but "Open quality event" reads **your data agent** (settings in `env/server.env`) |
 | `npm run start:env` | production mode with `env/server.env`: no `/dev` |
@@ -516,7 +522,9 @@ Each of these was tried on a copy of the project, and `npm test` passed afterwar
 | `npm run fabric:check -- <EVT number> --save` | also keeps the exact MCP result in `dev/fixtures/real/<EVT number>.json` (`--save=<file>` for another path) |
 | `npm run fabric:diagnose -- <file> [EVT number]` | step by step, offline: why a saved (or copied) answer does or doesn't map |
 | `npm run mock-fabric` | the mock data agent alone on http://localhost:3100/mcp |
-| `npm run tools` / `npm run package` | refresh `appPackage/mcp-tools.json` / build the app package zip |
+| `npm run tools` / `npm run package` | refresh `appPackage/mcp-tools.json` / build the app package zip (`node scripts/package.mjs --env azure-mock` or `azure-real` for the App Service apps) |
+| `npm run azure:zip` | `deploy/build/quality-investigations-mcp-app.zip` for `az webapp deploy`, and a check of `deploy/azure/appsettings.*.json` ([DEPLOY-AZURE.md](DEPLOY-AZURE.md)) |
+| `npm run azure:smoke -- <https://host> [EVT number]` | checks a hosted server the way Copilot calls it: health, MCP, tools, panel, `/dev` on or off, chat fill, open from the data agent, with a hint when something fails |
 
 At `http://localhost:3000/dev`, type in the chat box or use the numbered chips in order:
 **1 Describe an event → 2 Start new quality event → 3 Add details in chat → 4 More details**, then
@@ -564,7 +572,8 @@ a warning if you start `dev:env` with it.
 
 **Auth modes** (`FABRIC_AUTH`):
 - `obo`: on behalf of the signed-in user. It needs Entra SSO on the plugin, and it's recommended so users only see what they can read.
-- `client_credentials`: a service principal.
+- `client_credentials`: a service principal. This is what the App Service deployment uses: App Service has no `az login`, and Fabric
+  data agents don't support managed identities yet.
 - `azcli`: for local testing, with your `az login` account, refreshed automatically.
 - `static`: a pasted token from `az account get-access-token --resource https://api.fabric.microsoft.com`. It expires in about an hour.
 
@@ -574,7 +583,8 @@ All settings are in `env/server.env.example`.
 
 1. Host the server over HTTPS with the Fabric settings as environment variables:
    - for development, Dev Tunnels: `devtunnel host -p 3000 --allow-anonymous`;
-   - for real use, Azure App Service or Container Apps.
+   - for real use, Azure App Service: [DEPLOY-AZURE.md](DEPLOY-AZURE.md) has the CLI steps, with one app on the mock data agent and one on your
+     real data agent (service principal, secret in Key Vault).
 2. Set `MCP_SERVER_URL=https://<host>/mcp` in `env/.env.dev`.
 3. Provision the app:
    - in VS Code 6.12+, use Agents Toolkit → **Provision**;
@@ -604,6 +614,10 @@ After changing tool definitions or field descriptions, run `npm run tools` to re
 | `scripts/fabric-diagnose.mjs` | `npm run fabric:diagnose`: step-by-step diagnosis of a data agent answer |
 | `dev/fixtures/real/` | Answers saved from your data agent with `--save` (checked by `npm test`) |
 | `env/server.env.example` | Server settings template |
+| `DEPLOY-AZURE.md` | Azure App Service: step-by-step CLI commands, mock and real apps |
+| `deploy/azure/appsettings.mock.json`, `appsettings.real.json` | The two App Service settings files (no secrets; the real one points to Key Vault) |
+| `env/.env.azure-mock`, `env/.env.azure-real` | App package settings for the two App Service apps (`MCP_SERVER_URL`, name suffix, app id) |
+| `scripts/azure-zip.mjs`, `scripts/azure-smoke.mjs`, `scripts/zip.mjs` | `npm run azure:zip`, `npm run azure:smoke`, and the zip writer both packages use |
 | `test/` | `npm test` |
 
 ## Before production
@@ -614,6 +628,7 @@ After changing tool definitions or field descriptions, run `npm run tools` to re
   - SSO is also what `FABRIC_AUTH=obo` needs, because the server exchanges the user's token for a Fabric token.
   - Validate incoming tokens in `server.mjs`.
 - **Drafts** are in memory and expire after 12 hours. Running more than one instance needs a shared store, such as Redis or a table.
+  On App Service, keep one instance; a restart or deploy clears open drafts.
 - **Polling**: the panel calls `investigation_draft_sync` every 3 s while visible, and stops after 30 minutes idle.
   Tune `QI_PANEL_POLL_MS` if the host throttles view-initiated tool calls; `0` means only on focus and Fill from chat.
 - **Copilot specifics to confirm in your tenant**:
