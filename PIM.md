@@ -1,1 +1,10 @@
-PIM-CHD-RBAC-MSAIteam
+SG="PIM-CHD-RBAC-MSAIteam"
+SUB="501ffb0c-b9ba-4d98-b9ae-9fb4f1026a62"
+LOCATION="eastus2"
+RG="rg-quality-investigations"
+PLAN="asp-quality-investigations"
+APP_MOCK="qi-mcp-mock-dev0112"
+APP_REAL="qi-mcp-fabric-dev0112"
+KV="kv-qi-dev0112>"                 # 3-24 letters, digits and hyphens
+SPN_NAME="qi-mcp-fabric-reader"
+ZIP="deploy/build/quality-investigations-mcp-app.zip"
